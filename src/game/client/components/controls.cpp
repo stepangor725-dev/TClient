@@ -321,13 +321,13 @@ bool CControls::Avoid(CNetObj_PlayerInput &Input)
 	int Num = 0;
 	for(int Direction = -1; Direction <= 1; Direction++)
 	{
-		if(!g_Config.m_TcAvoidMove && Direction != Wanted.m_Direction)
-			continue;
-		if(!g_Config.m_TcAvoidReverse && Wanted.m_Direction != 0 && Direction == -Wanted.m_Direction)
+		// 0 keeps the direction, 1 may only stop, 2 may also turn
+		if(Direction != Wanted.m_Direction && (g_Config.m_TcAvoidMove == 0 || (g_Config.m_TcAvoidMove == 1 && Direction != 0)))
 			continue;
 		for(int Jump = 0; Jump <= 1; Jump++)
 		{
-			if(!g_Config.m_TcAvoidJump && Jump != (Wanted.m_Jump ? 1 : 0))
+			// cancelling the player's own jump is always fine
+			if(!g_Config.m_TcAvoidJump && Jump && !Wanted.m_Jump)
 				continue;
 			for(int Hook = 0; Hook <= 1; Hook++)
 			{
@@ -354,7 +354,7 @@ bool CControls::Avoid(CNetObj_PlayerInput &Input)
 	std::sort(aCandidates.begin(), aCandidates.begin() + Num, [](const SCandidate &Left, const SCandidate &Right) { return Left.m_Cost < Right.m_Cost; });
 
 	// precise: hold Input for a few ticks and see if anything can still save after that
-	const bool Precise = g_Config.m_TcAvoidPrecise && !Holding;
+	const bool Precise = g_Config.m_TcAvoidPrecise;
 	const int Delay = std::min(Ticks, g_Config.m_TcAvoidReact);
 	const auto &&Score = [&](const CNetObj_PlayerInput &Test) {
 		if(!Precise)
@@ -373,6 +373,8 @@ bool CControls::Avoid(CNetObj_PlayerInput &Input)
 			const CNetObj_PlayerInput &Next = Way < 0 ? Test : aCandidates[Way].m_Input;
 			if(Way >= 0 && Next.m_Direction == Test.m_Direction && Next.m_Jump == Test.m_Jump && Next.m_Hook == Test.m_Hook)
 				continue;
+			if(Next.m_Hook && !Test.m_Hook)
+				continue;
 			CCharacterCore Rest = Core;
 			const int Safe = RunTicks(Rest, Next, Ticks, nullptr);
 			if(Safe >= Ticks)
@@ -386,7 +388,22 @@ bool CControls::Avoid(CNetObj_PlayerInput &Input)
 		return std::min(Ticks - 1, Delay + Longest);
 	};
 
-	// stay out of the way while possible, an own hook is kept until the way is clear
+	// a hook that was just thrown needs a few ticks before it pulls
+	constexpr int MIN_HOLD = 3;
+	if(Holding && Now - State.m_ThrowTick < MIN_HOLD)
+	{
+		CNetObj_PlayerInput Keep = Wanted;
+		Keep.m_Hook = 1;
+		Keep.m_TargetX = State.m_TargetX;
+		Keep.m_TargetY = State.m_TargetY;
+		if(SafeTicks(Keep) >= Ticks)
+		{
+			Input = Keep;
+			return true;
+		}
+	}
+
+	// stay out of the way while possible, an own hook is let go as soon as the player can cope
 	const int Start = Score(Wanted);
 	if(Start >= (Holding || Precise ? Ticks : Delay))
 	{
@@ -401,7 +418,7 @@ bool CControls::Avoid(CNetObj_PlayerInput &Input)
 	{
 		const int Safe = Score(aCandidates[i].m_Input);
 		// a tiny delay of the freeze is not worth taking the controls
-		if(Safe > Best && (Safe >= Ticks || Safe - Start >= g_Config.m_TcAvoidGain))
+		if(Safe > Best && (Safe >= Ticks || (!g_Config.m_TcAvoidFull && Safe - Start >= g_Config.m_TcAvoidGain)))
 		{
 			Best = Safe;
 			Chosen = aCandidates[i].m_Input;

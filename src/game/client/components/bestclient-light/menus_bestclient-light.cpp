@@ -660,13 +660,14 @@ void CMenus::RenderSettingsBestClientLightVisuals(CUIRect MainView)
 	VisualsQoLBlock.HSplitTop(MarginSmall, nullptr, &VisualsQoLBlock);
 
 	DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_TcAvoid, BcLocalize("Avoid freeze"), &g_Config.m_TcAvoid, &VisualsQoLBlock, LineSize);
-	DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_TcAvoidMove, BcLocalize("Avoid: change direction"), &g_Config.m_TcAvoidMove, &VisualsQoLBlock, LineSize);
+	VisualsQoLBlock.HSplitTop(LineSize, &Button, &VisualsQoLBlock);
+	Ui()->DoScrollbarOption(&g_Config.m_TcAvoidMove, &g_Config.m_TcAvoidMove, &Button, BcLocalize("Avoid: direction (0 off, 1 stop, 2 turn)"), 0, 2);
 	DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_TcAvoidJump, BcLocalize("Avoid: auto jump"), &g_Config.m_TcAvoidJump, &VisualsQoLBlock, LineSize);
 	DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_TcAvoidHook, BcLocalize("Avoid: auto hook"), &g_Config.m_TcAvoidHook, &VisualsQoLBlock, LineSize);
 	DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_TcAvoidPing, BcLocalize("Avoid: account for ping"), &g_Config.m_TcAvoidPing, &VisualsQoLBlock, LineSize);
 	VisualsQoLBlock.HSplitTop(LineSize, &Button, &VisualsQoLBlock);
 	Ui()->DoScrollbarOption(&g_Config.m_TcAvoidTicks, &g_Config.m_TcAvoidTicks, &Button, BcLocalize("Avoid: ticks ahead"), 2, 40);
-	DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_TcAvoidReverse, BcLocalize("Avoid: may turn back"), &g_Config.m_TcAvoidReverse, &VisualsQoLBlock, LineSize);
+	DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_TcAvoidFull, BcLocalize("Avoid: only full save"), &g_Config.m_TcAvoidFull, &VisualsQoLBlock, LineSize);
 	DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_TcAvoidRelease, BcLocalize("Avoid: may release your hook"), &g_Config.m_TcAvoidRelease, &VisualsQoLBlock, LineSize);
 	DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_TcAvoidDeath, BcLocalize("Avoid: death tiles"), &g_Config.m_TcAvoidDeath, &VisualsQoLBlock, LineSize);
 	DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_TcAvoidHud, BcLocalize("Avoid: label on top"), &g_Config.m_TcAvoidHud, &VisualsQoLBlock, LineSize);
