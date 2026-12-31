@@ -18,6 +18,8 @@
 #include <game/client/components/scoreboard.h>
 #include <game/client/gameclient.h>
 #include <game/collision.h>
+#include <game/gamecore.h>
+#include <game/mapitems.h>
 
 #include <algorithm>
 
@@ -182,6 +184,87 @@ void CControls::OnMessage(int Msg, void *pRawMsg)
 		// We don't really know ammo count, until we'll switch to that weapon, but any non-zero count will suffice here
 		m_aAmmoCount[std::max(0, pMsg->m_Weapon % NUM_WEAPONS)] = 10;
 	}
+}
+
+static bool IsBadTile(const CCollision *pCollision, vec2 Pos)
+{
+	const int Index = pCollision->GetPureMapIndex(Pos);
+	for(const int Tile : {pCollision->GetTileIndex(Index), pCollision->GetFrontTileIndex(Index)})
+	{
+		if(Tile == TILE_FREEZE || Tile == TILE_DFREEZE || Tile == TILE_LFREEZE || Tile == TILE_DEATH)
+			return true;
+	}
+	return false;
+}
+
+// number of ticks the tee stays out of bad tiles while holding Input
+int CControls::SafeTicks(const CNetObj_PlayerInput &Input, int Ticks) const
+{
+	// other tees are not simulated
+	CWorldCore World;
+	World.m_vSwitchers = GameClient()->m_PredictedWorld.m_Core.m_vSwitchers;
+	CCharacterCore Core = GameClient()->m_PredictedChar;
+	Core.SetCoreWorld(&World, Collision(), &GameClient()->m_Teams);
+
+	for(int Tick = 0; Tick < Ticks; Tick++)
+	{
+		const vec2 Previous = Core.m_Pos;
+		Core.m_Input = Input;
+		Core.Tick(true);
+		Core.Move();
+		Core.Quantize();
+
+		const int Steps = (int)(distance(Previous, Core.m_Pos) / 8.0f) + 1;
+		for(int Step = 1; Step <= Steps; Step++)
+		{
+			if(IsBadTile(Collision(), mix(Previous, Core.m_Pos, Step / (float)Steps)))
+				return Tick;
+		}
+	}
+	return Ticks;
+}
+
+// replaces direction, jump and hook if the current ones lead into a bad tile
+bool CControls::Avoid(CNetObj_PlayerInput &Input) const
+{
+	if(!GameClient()->m_Snap.m_pLocalCharacter || GameClient()->m_Snap.m_SpecInfo.m_Active)
+		return false;
+	if(GameClient()->m_PredictedChar.m_IsInFreeze || IsBadTile(Collision(), GameClient()->m_PredictedChar.m_Pos))
+		return false;
+
+	const int Ticks = g_Config.m_TcAvoidTicks;
+	int Best = SafeTicks(Input, Ticks);
+	if(Best >= Ticks)
+		return false;
+
+	const CNetObj_PlayerInput Wanted = Input;
+	int BestCost = 0;
+	bool Changed = false;
+	for(int Direction = -1; Direction <= 1; Direction++)
+	{
+		for(int Jump = 0; Jump <= 1; Jump++)
+		{
+			// hook is only kept or released, never newly fired
+			for(int Hook = 0; Hook <= (Wanted.m_Hook ? 1 : 0); Hook++)
+			{
+				CNetObj_PlayerInput Candidate = Wanted;
+				Candidate.m_Direction = Direction;
+				Candidate.m_Jump = Jump;
+				Candidate.m_Hook = Hook;
+
+				const int Safe = SafeTicks(Candidate, Ticks);
+				const int Cost = (Direction != Wanted.m_Direction) + (Jump != Wanted.m_Jump) + (Hook != Wanted.m_Hook);
+				if(Safe > Best || (Changed && Safe == Best && Cost < BestCost))
+				{
+					Best = Safe;
+					BestCost = Cost;
+					Input = Candidate;
+					Changed = true;
+				}
+			}
+		}
+	}
+	return Changed;
 }
 
 int CControls::SnapInput(int *pData)
@@ -356,6 +439,13 @@ int CControls::SnapInput(int *pData)
 		Send = Send || (GameClient()->m_Snap.m_pLocalCharacter && GameClient()->m_Snap.m_pLocalCharacter->m_Weapon == WEAPON_NINJA && (m_aInputData[g_Config.m_ClDummy].m_Direction || m_aInputData[g_Config.m_ClDummy].m_Jump || m_aInputData[g_Config.m_ClDummy].m_Hook));
 	}
 
+	// avoid works on a copy, so held keys stay as the player set them
+	CNetObj_PlayerInput Output = m_aInputData[g_Config.m_ClDummy];
+	const bool Avoiding = g_Config.m_TcAvoid && (Output.m_PlayerFlags & PLAYERFLAG_PLAYING) && Avoid(Output);
+	// also send the first input after avoid lets go
+	Send = Send || Avoiding || m_aAvoiding[g_Config.m_ClDummy];
+	m_aAvoiding[g_Config.m_ClDummy] = Avoiding;
+
 	// copy and return size
 	m_aLastData[g_Config.m_ClDummy] = m_aInputData[g_Config.m_ClDummy];
 
@@ -363,8 +453,8 @@ int CControls::SnapInput(int *pData)
 		return 0;
 
 	m_LastSendTime = time_get();
-	mem_copy(pData, &m_aInputData[g_Config.m_ClDummy], sizeof(m_aInputData[0]));
-	return sizeof(m_aInputData[0]);
+	mem_copy(pData, &Output, sizeof(Output));
+	return sizeof(Output);
 }
 
 void CControls::OnRender()

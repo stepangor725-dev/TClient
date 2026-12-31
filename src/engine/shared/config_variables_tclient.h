@@ -285,3 +285,7 @@ MACRO_CONFIG_INT(TcUiCompactList, tc_ui_compact_list, 0, 0, 1, CFGFLAG_CLIENT | 
 MACRO_CONFIG_INT(TcShowhudDummyPosition, tc_showhud_dummy_position, 0, 0, 1, CFGFLAG_CLIENT | CFGFLAG_SAVE, "Show ingame HUD (Dummy Position)")
 MACRO_CONFIG_INT(TcShowhudDummySpeed, tc_showhud_dummy_speed, 0, 0, 1, CFGFLAG_CLIENT | CFGFLAG_SAVE, "Show ingame HUD (Dummy Speed)")
 MACRO_CONFIG_INT(TcShowhudDummyAngle, tc_showhud_dummy_angle, 0, 0, 1, CFGFLAG_CLIENT | CFGFLAG_SAVE, "Show ingame HUD (Dummy Aim Angle)")
+
+// Avoid
+MACRO_CONFIG_INT(TcAvoid, tc_avoid, 0, 0, 1, CFGFLAG_CLIENT | CFGFLAG_SAVE, "Change movement input to avoid freeze and death tiles")
+MACRO_CONFIG_INT(TcAvoidTicks, tc_avoid_ticks, 12, 2, 40, CFGFLAG_CLIENT | CFGFLAG_SAVE, "How many ticks ahead avoid looks")

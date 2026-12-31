@@ -56,6 +56,11 @@ public:
 	virtual void OnPlayerDeath();
 
 	int SnapInput(int *pData);
+
+	// avoid
+	int SafeTicks(const CNetObj_PlayerInput &Input, int Ticks) const;
+	bool Avoid(CNetObj_PlayerInput &Input) const;
+	bool m_aAvoiding[NUM_DUMMIES] = {};
 	void ClampMousePos();
 	void ResetInput(int Dummy);
 	bool CheckNewInput();
