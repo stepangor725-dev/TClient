@@ -264,6 +264,32 @@ bool CControls::Avoid(CNetObj_PlayerInput &Input) const
 			}
 		}
 	}
+
+	// no safe way with the keys alone: throw a new hook
+	if(Best < Ticks && !Wanted.m_Hook)
+	{
+		constexpr int ANGLES = 24;
+		for(int i = 0; i < ANGLES && Best < Ticks; i++)
+		{
+			const vec2 Target = direction(2.0f * pi * i / ANGLES) * 256.0f;
+			for(int Direction = -1; Direction <= 1; Direction++)
+			{
+				CNetObj_PlayerInput Candidate = Wanted;
+				Candidate.m_Direction = Direction;
+				Candidate.m_Hook = 1;
+				Candidate.m_TargetX = (int)Target.x;
+				Candidate.m_TargetY = (int)Target.y;
+
+				const int Safe = SafeTicks(Candidate, Ticks);
+				if(Safe > Best)
+				{
+					Best = Safe;
+					Input = Candidate;
+					Changed = true;
+				}
+			}
+		}
+	}
 	return Changed;
 }
 
@@ -437,6 +463,12 @@ int CControls::SnapInput(int *pData)
 		Send = Send || m_aInputData[g_Config.m_ClDummy].m_PrevWeapon != m_aLastData[g_Config.m_ClDummy].m_PrevWeapon;
 		Send = Send || time_get() > m_LastSendTime + time_freq() / 25; // send at least 25 Hz
 		Send = Send || (GameClient()->m_Snap.m_pLocalCharacter && GameClient()->m_Snap.m_pLocalCharacter->m_Weapon == WEAPON_NINJA && (m_aInputData[g_Config.m_ClDummy].m_Direction || m_aInputData[g_Config.m_ClDummy].m_Jump || m_aInputData[g_Config.m_ClDummy].m_Hook));
+	}
+
+	if((g_Config.m_TcAvoid != 0) != m_AvoidWasOn)
+	{
+		m_AvoidWasOn = g_Config.m_TcAvoid != 0;
+		GameClient()->m_Chat.Echo(m_AvoidWasOn ? "Avoid: ON" : "Avoid: OFF");
 	}
 
 	// avoid works on a copy, so held keys stay as the player set them

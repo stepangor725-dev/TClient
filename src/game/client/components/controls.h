@@ -61,6 +61,7 @@ public:
 	int SafeTicks(const CNetObj_PlayerInput &Input, int Ticks) const;
 	bool Avoid(CNetObj_PlayerInput &Input) const;
 	bool m_aAvoiding[NUM_DUMMIES] = {};
+	bool m_AvoidWasOn = false;
 	void ClampMousePos();
 	void ResetInput(int Dummy);
 	bool CheckNewInput();

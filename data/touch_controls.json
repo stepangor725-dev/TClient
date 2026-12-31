@@ -5,6 +5,22 @@
 	"background-color-active": "33333340",
 	"touch-buttons": [
 		{
+			"x": 458333,
+			"y": 133333,
+			"w": 83333,
+			"h": 66667,
+			"shape": "rect",
+			"visibilities": [
+				"ingame"
+			],
+			"behavior": {
+				"type": "bind",
+				"label": "Avoid",
+				"label-type": "plain",
+				"command": "toggle tc_avoid 0 1"
+			}
+		},
+		{
 			"x": 0,
 			"y": 833333,
 			"w": 200000,

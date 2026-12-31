@@ -6,6 +6,9 @@ import android.content.pm.ActivityInfo;
 import android.os.*;
 
 import androidx.core.content.ContextCompat;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
 
 import org.libsdl.app.SDLActivity;
 
@@ -57,6 +60,17 @@ public class ClientActivity extends SDLActivity {
 		}
 
 		super.onCreate(savedInstanceState);
+	}
+
+	// hide the status and navigation bars
+	@Override
+	public void onWindowFocusChanged(boolean hasFocus) {
+		super.onWindowFocusChanged(hasFocus);
+		if(hasFocus) {
+			WindowInsetsControllerCompat controller = WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
+			controller.setSystemBarsBehavior(WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+			controller.hide(WindowInsetsCompat.Type.systemBars());
+		}
 	}
 
 	@Override
