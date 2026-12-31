@@ -289,3 +289,7 @@ MACRO_CONFIG_INT(TcShowhudDummyAngle, tc_showhud_dummy_angle, 0, 0, 1, CFGFLAG_C
 // Avoid
 MACRO_CONFIG_INT(TcAvoid, tc_avoid, 0, 0, 1, CFGFLAG_CLIENT | CFGFLAG_SAVE, "Change movement input to avoid freeze and death tiles")
 MACRO_CONFIG_INT(TcAvoidTicks, tc_avoid_ticks, 12, 2, 40, CFGFLAG_CLIENT | CFGFLAG_SAVE, "How many ticks ahead avoid looks")
+MACRO_CONFIG_INT(TcAvoidMove, tc_avoid_move, 1, 0, 1, CFGFLAG_CLIENT | CFGFLAG_SAVE, "Avoid may change the movement direction")
+MACRO_CONFIG_INT(TcAvoidJump, tc_avoid_jump, 1, 0, 1, CFGFLAG_CLIENT | CFGFLAG_SAVE, "Avoid may jump or stop a jump")
+MACRO_CONFIG_INT(TcAvoidHook, tc_avoid_hook, 1, 0, 1, CFGFLAG_CLIENT | CFGFLAG_SAVE, "Avoid may throw or release the hook")
+MACRO_CONFIG_INT(TcAvoidPing, tc_avoid_ping, 1, 0, 1, CFGFLAG_CLIENT | CFGFLAG_SAVE, "Avoid looks further ahead on a high ping")

@@ -22,6 +22,7 @@
 #include <game/mapitems.h>
 
 #include <algorithm>
+#include <array>
 
 CControls::CControls()
 {
@@ -198,11 +199,9 @@ static bool IsBadTile(const CCollision *pCollision, vec2 Pos)
 }
 
 // number of ticks the tee stays out of bad tiles while holding Input
-int CControls::SafeTicks(const CNetObj_PlayerInput &Input, int Ticks) const
+int CControls::SafeTicks(CWorldCore &World, const CNetObj_PlayerInput &Input, int Ticks) const
 {
 	// other tees are not simulated
-	CWorldCore World;
-	World.m_vSwitchers = GameClient()->m_PredictedWorld.m_Core.m_vSwitchers;
 	CCharacterCore Core = GameClient()->m_PredictedChar;
 	Core.SetCoreWorld(&World, Collision(), &GameClient()->m_Teams);
 
@@ -232,61 +231,86 @@ bool CControls::Avoid(CNetObj_PlayerInput &Input) const
 	if(GameClient()->m_PredictedChar.m_IsInFreeze || IsBadTile(Collision(), GameClient()->m_PredictedChar.m_Pos))
 		return false;
 
-	const int Ticks = g_Config.m_TcAvoidTicks;
-	int Best = SafeTicks(Input, Ticks);
+	int Ticks = g_Config.m_TcAvoidTicks;
+	// look further on a high ping: half the ping, in 20 ms ticks
+	if(g_Config.m_TcAvoidPing && GameClient()->m_Snap.m_pLocalInfo)
+		Ticks += std::clamp(GameClient()->m_Snap.m_pLocalInfo->m_Latency / 40, 0, 15);
+
+	CWorldCore World;
+	World.m_vSwitchers = GameClient()->m_PredictedWorld.m_Core.m_vSwitchers;
+
+	int Best = SafeTicks(World, Input, Ticks);
 	if(Best >= Ticks)
 		return false;
 
+	// candidates ordered by how much they differ from what the player presses,
+	// so stopping comes before turning back
+	struct SCandidate
+	{
+		int m_Cost;
+		CNetObj_PlayerInput m_Input;
+	};
 	const CNetObj_PlayerInput Wanted = Input;
-	int BestCost = 0;
-	bool Changed = false;
+	std::array<SCandidate, 12> aCandidates;
+	int Num = 0;
 	for(int Direction = -1; Direction <= 1; Direction++)
 	{
+		if(!g_Config.m_TcAvoidMove && Direction != Wanted.m_Direction)
+			continue;
 		for(int Jump = 0; Jump <= 1; Jump++)
 		{
-			// hook is only kept or released, never newly fired
+			if(!g_Config.m_TcAvoidJump && Jump != (Wanted.m_Jump ? 1 : 0))
+				continue;
+			// releasing the hook counts as a hook action
 			for(int Hook = 0; Hook <= (Wanted.m_Hook ? 1 : 0); Hook++)
 			{
-				CNetObj_PlayerInput Candidate = Wanted;
-				Candidate.m_Direction = Direction;
-				Candidate.m_Jump = Jump;
-				Candidate.m_Hook = Hook;
-
-				const int Safe = SafeTicks(Candidate, Ticks);
-				const int Cost = (Direction != Wanted.m_Direction) + (Jump != Wanted.m_Jump) + (Hook != Wanted.m_Hook);
-				if(Safe > Best || (Changed && Safe == Best && Cost < BestCost))
-				{
-					Best = Safe;
-					BestCost = Cost;
-					Input = Candidate;
-					Changed = true;
-				}
+				if(!g_Config.m_TcAvoidHook && Hook != (Wanted.m_Hook ? 1 : 0))
+					continue;
+				SCandidate &Candidate = aCandidates[Num++];
+				Candidate.m_Input = Wanted;
+				Candidate.m_Input.m_Direction = Direction;
+				Candidate.m_Input.m_Jump = Jump;
+				Candidate.m_Input.m_Hook = Hook;
+				Candidate.m_Cost = 2 * absolute(Direction - Wanted.m_Direction) + 3 * (Jump != Wanted.m_Jump) + 3 * (Hook != Wanted.m_Hook);
 			}
+		}
+	}
+	std::sort(aCandidates.begin(), aCandidates.begin() + Num, [](const SCandidate &Left, const SCandidate &Right) { return Left.m_Cost < Right.m_Cost; });
+
+	bool Changed = false;
+	for(int i = 0; i < Num; i++)
+	{
+		const int Safe = SafeTicks(World, aCandidates[i].m_Input, Ticks);
+		if(Safe > Best)
+		{
+			Best = Safe;
+			Input = aCandidates[i].m_Input;
+			Changed = true;
+			if(Best >= Ticks)
+				return true;
 		}
 	}
 
 	// no safe way with the keys alone: throw a new hook
-	if(Best < Ticks && !Wanted.m_Hook)
+	if(g_Config.m_TcAvoidHook && !Wanted.m_Hook)
 	{
-		constexpr int ANGLES = 24;
-		for(int i = 0; i < ANGLES && Best < Ticks; i++)
+		constexpr int ANGLES = 16;
+		for(int i = 0; i < ANGLES; i++)
 		{
 			const vec2 Target = direction(2.0f * pi * i / ANGLES) * 256.0f;
-			for(int Direction = -1; Direction <= 1; Direction++)
-			{
-				CNetObj_PlayerInput Candidate = Wanted;
-				Candidate.m_Direction = Direction;
-				Candidate.m_Hook = 1;
-				Candidate.m_TargetX = (int)Target.x;
-				Candidate.m_TargetY = (int)Target.y;
+			CNetObj_PlayerInput Candidate = Changed ? Input : Wanted;
+			Candidate.m_Hook = 1;
+			Candidate.m_TargetX = (int)Target.x;
+			Candidate.m_TargetY = (int)Target.y;
 
-				const int Safe = SafeTicks(Candidate, Ticks);
-				if(Safe > Best)
-				{
-					Best = Safe;
-					Input = Candidate;
-					Changed = true;
-				}
+			const int Safe = SafeTicks(World, Candidate, Ticks);
+			if(Safe > Best)
+			{
+				Best = Safe;
+				Input = Candidate;
+				Changed = true;
+				if(Best >= Ticks)
+					break;
 			}
 		}
 	}
