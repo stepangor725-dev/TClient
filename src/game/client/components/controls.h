@@ -11,6 +11,7 @@
 #include <generated/protocol.h>
 
 #include <game/client/component.h>
+#include <game/client/components/avoid.h>
 
 class CControls : public CComponent
 {
@@ -58,21 +59,8 @@ public:
 	int SnapInput(int *pData);
 
 	// avoid
-	// hook thrown by avoid itself
-	struct SAvoidHook
-	{
-		bool m_Holding = false;
-		int m_TargetX = 0;
-		int m_TargetY = 0;
-		int m_ThrowTick = 0;
-		int m_ReleaseTick = 0;
-		// candidate that saved in the last check, tried first
-		int m_LastWay = -1;
-	};
-	int RunTicks(class CCharacterCore &Core, const CNetObj_PlayerInput &Input, int Ticks, bool *pHooked) const;
-	class CCharacterCore SimCore(class CWorldCore &World) const;
 	bool Avoid(CNetObj_PlayerInput &Input);
-	SAvoidHook m_aAvoidHook[NUM_DUMMIES];
+	CAvoid m_aAvoid[NUM_DUMMIES];
 	bool m_aAvoiding[NUM_DUMMIES] = {};
 	bool m_AvoidWasOn = false;
 	void ClampMousePos();

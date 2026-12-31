@@ -641,7 +641,7 @@ void CMenus::RenderSettingsBestClientLightVisuals(CUIRect MainView)
 	const float RealHitboxColorHeight = g_Config.m_BclShowRealHitbox ? RealHitboxColorLineSize + RealHitboxColorLineSpacing : 0.0f;
 	const float VisualsQoLBlockHeight =
 		LineSize + MarginSmall +
-		33.0f * LineSize + RealHitboxColorLineSize + RealHitboxColorLineSpacing +
+		31.0f * LineSize + RealHitboxColorLineSize + RealHitboxColorLineSpacing +
 		RealHitboxColorHeight +
 		3.0f * LineSize;
 	CUIRect VisualsQoLBlock;
@@ -667,7 +667,6 @@ void CMenus::RenderSettingsBestClientLightVisuals(CUIRect MainView)
 	DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_TcAvoidPing, BcLocalize("Avoid: account for ping"), &g_Config.m_TcAvoidPing, &VisualsQoLBlock, LineSize);
 	VisualsQoLBlock.HSplitTop(LineSize, &Button, &VisualsQoLBlock);
 	Ui()->DoScrollbarOption(&g_Config.m_TcAvoidTicks, &g_Config.m_TcAvoidTicks, &Button, BcLocalize("Avoid: ticks ahead"), 2, 40);
-	DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_TcAvoidFull, BcLocalize("Avoid: only full save"), &g_Config.m_TcAvoidFull, &VisualsQoLBlock, LineSize);
 	DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_TcAvoidRelease, BcLocalize("Avoid: may release your hook"), &g_Config.m_TcAvoidRelease, &VisualsQoLBlock, LineSize);
 	DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_TcAvoidDeath, BcLocalize("Avoid: death tiles"), &g_Config.m_TcAvoidDeath, &VisualsQoLBlock, LineSize);
 	DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_TcAvoidHud, BcLocalize("Avoid: label on top"), &g_Config.m_TcAvoidHud, &VisualsQoLBlock, LineSize);
@@ -676,16 +675,14 @@ void CMenus::RenderSettingsBestClientLightVisuals(CUIRect MainView)
 	VisualsQoLBlock.HSplitTop(LineSize, &Button, &VisualsQoLBlock);
 	Ui()->DoScrollbarOption(&g_Config.m_TcAvoidFov, &g_Config.m_TcAvoidFov, &Button, BcLocalize("Avoid: hook FOV"), 10, 360);
 	VisualsQoLBlock.HSplitTop(LineSize, &Button, &VisualsQoLBlock);
-	Ui()->DoScrollbarOption(&g_Config.m_TcAvoidHookReact, &g_Config.m_TcAvoidHookReact, &Button, BcLocalize("Avoid: hook when under"), 1, 40);
-	VisualsQoLBlock.HSplitTop(LineSize, &Button, &VisualsQoLBlock);
 	Ui()->DoScrollbarOption(&g_Config.m_TcAvoidHookDelay, &g_Config.m_TcAvoidHookDelay, &Button, BcLocalize("Avoid: hook pause"), 0, 50);
 	VisualsQoLBlock.HSplitTop(LineSize, &Button, &VisualsQoLBlock);
 	Ui()->DoScrollbarOption(&g_Config.m_TcAvoidHookHold, &g_Config.m_TcAvoidHookHold, &Button, BcLocalize("Avoid: hook max hold"), 2, 100);
 	VisualsQoLBlock.HSplitTop(LineSize, &Button, &VisualsQoLBlock);
-	Ui()->DoScrollbarOption(&g_Config.m_TcAvoidRays, &g_Config.m_TcAvoidRays, &Button, BcLocalize("Avoid: hook rays"), 8, 64);
+	Ui()->DoScrollbarOption(&g_Config.m_TcAvoidRays, &g_Config.m_TcAvoidRays, &Button, BcLocalize("Avoid: hook rays"), 8, 48);
 	VisualsQoLBlock.HSplitTop(LineSize, &Button, &VisualsQoLBlock);
-	Ui()->DoScrollbarOption(&g_Config.m_TcAvoidGain, &g_Config.m_TcAvoidGain, &Button, BcLocalize("Avoid: min gain"), 1, 10);
-	DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_TcAvoidPrecise, BcLocalize("Avoid: precise (last moment)"), &g_Config.m_TcAvoidPrecise, &VisualsQoLBlock, LineSize);
+	Ui()->DoScrollbarOption(&g_Config.m_TcAvoidHookMin, &g_Config.m_TcAvoidHookMin, &Button, BcLocalize("Avoid: hook min hold"), 0, 20);
+	DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_TcAvoidKeepTee, BcLocalize("Avoid: don't touch hook on tees"), &g_Config.m_TcAvoidKeepTee, &VisualsQoLBlock, LineSize);
 	VisualsQoLBlock.HSplitTop(LineSize, &Button, &VisualsQoLBlock);
 	Ui()->DoScrollbarOption(&g_Config.m_TcAvoidMargin, &g_Config.m_TcAvoidMargin, &Button, BcLocalize("Avoid: hitbox margin"), 0, 14);
 	VisualsQoLBlock.HSplitTop(LineSize, &Button, &VisualsQoLBlock);
