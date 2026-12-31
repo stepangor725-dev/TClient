@@ -1,0 +1,123 @@
+/* Copyright © 2026 BestProject Team */
+#ifndef GAME_CLIENT_COMPONENTS_BESTCLIENT_LIGHT_CLIENTINDICATOR_CLIENT_INDICATOR_H
+#define GAME_CLIENT_COMPONENTS_BESTCLIENT_LIGHT_CLIENTINDICATOR_CLIENT_INDICATOR_H
+
+#include "browser_cache.h"
+#include "client_indicator_sync.h"
+#include "presence_cache.h"
+
+#include <base/net.h>
+
+#include <engine/http.h>
+#include <engine/shared/protocol.h>
+#include <engine/shared/uuid_manager.h>
+
+#include <game/client/component.h>
+
+#include <array>
+#include <memory>
+#include <string>
+#include <unordered_map>
+#include <unordered_set>
+#include <vector>
+
+class CClientIndicator : public CComponent
+{
+public:
+	CClientIndicator();
+	int Sizeof() const override { return sizeof(*this); }
+	void OnInit() override;
+	void OnReset() override;
+	void OnUpdate() override;
+	void OnStateChange(int NewState, int OldState) override;
+	void OnShutdown() override;
+
+	bool IsPlayerBestClientLight(int ClientId) const;
+	bool IsPlayerBClient(int ClientId) { return IsPlayerBestClientLight(ClientId); }
+	bool IsPlayerLightEdition(int ClientId) const;
+	bool IsPlayerDeveloper(int ClientId) const;
+	bool IsPlayerFakeVersion(int ClientId) const;
+	bool GetPlayerVersionLabel(int ClientId, char *pVersion, int VersionSize) const;
+
+	const std::unordered_map<std::string, std::unordered_map<std::string, std::string>> &AllPlayerVersions() const { return m_BrowserCache.PlayerVersionsByServer(); }
+
+	void RefreshBrowserCache(bool Force);
+	void RefreshToken(bool Force);
+	void ReapplyBrowserSnapshot();
+	bool IsBrowserCacheRefreshing() const;
+
+private:
+	NETSOCKET m_Socket = nullptr;
+	NETADDR m_ServerAddr{};
+	bool m_HasServerAddr = false;
+	char m_aLastPresenceServerAddr[256] = "";
+	char m_aLastGameServerAddr[NETADDR_MAXSTRSIZE] = "";
+	char m_aLastBlockedGameServerAddr[NETADDR_MAXSTRSIZE] = "";
+	bool m_WasPresenceEnabled = false;
+	int64_t m_LastHeartbeatTick = 0;
+	int64_t m_LastPresenceStartAttempt = 0;
+	int64_t m_LastBrowserRefreshTick = 0;
+	int64_t m_LastTokenRefreshTick = 0;
+	int64_t m_LastPresencePollTick = 0;
+	int64_t m_LastPollTick = 0;
+	int64_t m_LastRegistrationSyncTick = 0;
+	int64_t m_LastPerfReportTick = 0;
+	int64_t m_LastUpdateCostTick = 0;
+	int64_t m_MaxUpdateCostTick = 0;
+	int64_t m_TotalUpdateCostTick = 0;
+	int64_t m_UpdateSamples = 0;
+	char m_aCachedGameServerAddr[NETADDR_MAXSTRSIZE] = "";
+	CUuid m_ClientInstanceId = UUID_ZEROED;
+	std::unordered_set<int> m_RegisteredClientIds;
+	std::unordered_set<int> m_DeveloperClientIds;
+	std::unordered_set<int> m_FakeClientIds;
+	std::unordered_set<int> m_LightClientIds;
+	std::unordered_map<int, std::string> m_ClientVersions;
+	std::array<bool, MAX_CLIENTS> m_aBestClient{};
+	std::array<bool, MAX_CLIENTS> m_aLightEdition{};
+	std::array<bool, MAX_CLIENTS> m_aDeveloper{};
+	std::array<bool, MAX_CLIENTS> m_aFake{};
+	int64_t m_LastFlagRebuildTick = 0;
+	bool m_FlagsDirty = true;
+	std::vector<uint8_t> m_vSendPacket;
+	CPresenceCache m_PresenceCache;
+
+	std::shared_ptr<IHttpRequest> m_pBrowserTask = nullptr;
+	std::shared_ptr<class CBrowserCacheJob> m_pBrowserJob = nullptr;
+	std::shared_ptr<IHttpRequest> m_pTokenTask = nullptr;
+	CBrowserCache m_BrowserCache;
+	char m_aWebSharedToken[256] = "";
+	std::string m_LastPresenceBlockReason;
+
+	void OpenPresenceSocket();
+	void ClosePresenceSocket();
+	void StopPresence(bool SendLeavePackets);
+	void EnsurePresenceSocket();
+	void UpdatePresence();
+	void ProcessIncomingPackets(bool Force = false);
+	void SyncLocalRegistrations(bool Force = false);
+	void SendPresencePacket(int ClientId, int PacketType);
+	void SendDevAuthPacket(int ClientId);
+	void SendVersionPacket(int ClientId);
+	void SendLeaveForAll();
+	const char *CurrentGameServerAddress();
+	const char *PlayerNameForClient(int ClientId) const;
+
+	void RebuildPlayerFlags();
+	void FinishBrowserCacheRefresh();
+	void ResetBrowserTask();
+	void FinishTokenRefresh();
+	void ResetTokenTask();
+	void ResetPresenceState();
+	void ResetTokenState();
+	void ApplyBrowserSnapshot();
+	bool IsPresenceEnabled() const;
+	const char *EffectiveSharedToken() const;
+	void DebugLog(const char *pText) const;
+	[[gnu::format(printf, 2, 3)]]
+	void DebugLogF(const char *pFormat, ...) const;
+	void SetPresenceBlockReason(const char *pReason);
+	void ClearPresenceBlockReason();
+};
+
+#endif

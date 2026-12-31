@@ -1,0 +1,7 @@
+/* Copyright © 2026 BestProject Team */
+#ifndef GAME_CLIENT_COMPONENTS_BESTCLIENT_LIGHT_FX_COMPONENTS_H
+#define GAME_CLIENT_COMPONENTS_BESTCLIENT_LIGHT_FX_COMPONENTS_H
+
+#include "fgf_weather.h"
+
+#endif

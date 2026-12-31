@@ -1,0 +1,1783 @@
+[BestClient Light]
+Checkbox
+== Чекбокс
+
+[BestClient Light]
+Sample text Aa
+== Пример текста Aa
+
+[BestClient Light]
+Legacy
+== Легаси
+
+[BestClient Light]
+Better UI
+== Улучшенный UI
+
+[BestClient Light]
+Choose Legacy
+== Выбрать легаси
+
+[BestClient Light]
+Choose Better UI
+== Выбрать улучшенный UI
+
+[BestClient Light]
+Attention
+== Внимание
+
+[BestClient Light]
+The light version uses its own config and different config variable names.
+== Лайт использует свой конфиг и другие имена переменных.
+
+[BestClient Light]
+Do you want to copy settings from the original version into light?
+== Хотите ли вы перенести настройки с оригинальной версии в лайт?
+
+[BestClient Light]
+You can transfer settings at any time in Tools - Config.
+== Перенести настройки вы можете в любой момент в Инструменты -> Конфиг.
+
+[BestClient Light]
+Refuse
+== Отказаться
+
+[BestClient Light]
+Transfer
+== Перенести
+
+[BestClient Light]
+Settings transfer
+== Перенос настроек
+
+[BestClient Light]
+Could not find the original config settings_BestClient.cfg.
+== Не найден конфиг оригинала settings_BestClient.cfg.
+
+[BestClient Light]
+Could not save the transferred settings.
+== Не удалось сохранить перенесённые настройки.
+
+[BestClient Light]
+Transfer origin
+== Из оригинала
+
+[BestClient Light]
+Transferred
+== Перенесено
+
+[BestClient Light]
+Visuals
+== Визуал
+
+[BestClient Light]
+Tools
+== Инструменты
+
+[BestClient Light]
+Configs
+== Конфиг
+
+[BestClient Light]
+Gameplay
+== Геймплей
+
+[BestClient Light]
+Others
+== Другое
+
+[BestClient Light]
+Info
+== Инфо
+
+[BestClient Light]
+HUD editor
+== HUD-редактор
+
+[BestClient Light]
+Open in HUD editor
+== Открыть в HUD-редакторе
+
+[BestClient Light]
+Join a game first
+== Сначала зайди в игру
+
+[BestClient Light]
+Visuals QoL
+== Удобства визуала
+
+[BestClient Light]
+Show coordinates above tees
+== Показывать координаты над тии
+
+[BestClient Light]
+Show real hitbox
+== Показывать реальный хитбокс
+
+[BestClient Light]
+Real hitbox dot color
+== Цвет точки реального хитбокса
+
+[BestClient Light]
+Show player below indicator
+== Показывать индикатор игрока снизу
+
+[BestClient Light]
+Show current checkpoint
+== Показывать текущий чекпоинт
+
+[BestClient Light]
+Show points in tab
+== Показывать поинты в табе
+
+[BestClient Light]
+Show friend icon in scoreboard
+== Показывать иконку друга в скорборде
+
+[BestClient Light]
+Show spectator nicknames
+== Показывать ники наблюдателей
+
+[BestClient Light]
+Show vote percentage
+== Показывать процент голосов
+
+[BestClient Light]
+Display max FPS
+== Показывать максимальный FPS
+
+[BestClient Light]
+BestClient Light discord rpc (restart requires)
+== Discord RPC бестклиента (нужен перезапуск)
+
+[BestClient Light]
+Bind/Emote wheel scale
+== Масштаб колеса биндов/эмоций
+
+[BestClient Light]
+Scoreboard scale
+== Масштаб скорборда
+
+[BestClient Light]
+UI scale
+== Масштаб UI
+
+[BestClient Light]
+Corner indicator
+== Индикатор углов
+
+[BestClient Light]
+Enable corner indicator
+== Включить индикатор углов
+
+[BestClient Light]
+Only in team
+== Только в команде
+
+[BestClient Light]
+Show alive teammates
+== Показывать живых тиммейтов
+
+[BestClient Light]
+Show frozen teammates
+== Показывать зафриженных тиммейтов
+
+[BestClient Light]
+Indicate last teammate
+== Указывать последнего тиммейта
+
+[BestClient Light]
+Scale by distance
+== Масштаб от дистанции
+
+[BestClient Light]
+Ninja skin when frozen
+== Ниндзя-скин во фризе
+
+[BestClient Light]
+Alive size
+== Размер живого
+
+[BestClient Light]
+Frozen size
+== Размер во фризе
+
+[BestClient Light]
+Last teammate size
+== Размер последнего тиммейта
+
+[BestClient Light]
+Use custom colors
+== Свои цвета
+
+[BestClient Light]
+Alive color
+== Цвет живого
+
+[BestClient Light]
+Frozen color
+== Цвет фриза
+
+[BestClient Light]
+Last teammate color
+== Цвет последнего тиммейта
+
+[BestClient Light]
+Chat Bubbles
+== Чат-баблы
+
+[BestClient Light]
+Show chat bubbles above players
+== Показывать чат-баблы над игроками
+
+[BestClient Light]
+Show chat bubbles above you
+== Показывать чат-баблы над тобой
+
+[BestClient Light]
+Show chat bubbles in demo
+== Показывать чат-баблы в демо
+
+[BestClient Light]
+Chat bubble size
+== Размер чат-бабла
+
+[BestClient Light]
+Show for
+== Показывать
+
+[BestClient Light]
+Fade in
+== Появление
+
+[BestClient Light]
+Fade out
+== Исчезновение
+
+[BestClient Light]
+Stack animation
+== Стек-анимация
+
+[BestClient Light]
+Corner rounding
+== Скругление углов
+
+[BestClient Light]
+Text
+== Текст
+
+[BestClient Light]
+Outline
+== Обводка
+
+[BestClient Light]
+Mode
+== Режим
+
+[BestClient Light]
+Skin
+== Скин
+
+[BestClient Light]
+Custom
+== Свой
+
+[BestClient Light]
+Cube
+== Куб
+
+[BestClient Light]
+Size
+== Размер
+
+[BestClient Light]
+Color mode
+== Режим цвета
+
+[BestClient Light]
+Media Background
+== Медиа-фон
+
+[BestClient Light]
+Enable to main menu
+== Включить в главном меню
+
+[BestClient Light]
+Enable to game background
+== Включить на фоне игры
+
+[BestClient Light]
+No media files in backgrounds folder
+== Нет медиафайлов в папке backgrounds
+
+[BestClient Light]
+Map offset
+== Смещение карты
+
+[BestClient Light]
+0 keeps the image fixed to the screen. Higher values add camera parallax. Move the camera to see the effect.
+== 0 держит картинку на экране. Выше — параллакс камеры. Подвигай камеру, чтобы увидеть эффект.
+
+[BestClient Light]
+Hidden: overlay entities is 0.
+== Скрыто: overlay entities = 0.
+
+[BestClient Light]
+Cursor Trail
+== След курсора
+
+[BestClient Light]
+Enable
+== Включить
+
+[BestClient Light]
+Cursor
+== Курсор
+
+[BestClient Light]
+Trail size
+== Размер следа
+
+[BestClient Light]
+Number of frames
+== Число кадров
+
+[BestClient Light]
+Opacity
+== Прозрачность
+
+[BestClient Light]
+Sampling FPS
+== FPS сэмплинга
+
+[BestClient Light]
+Disable movement
+== Отключить движение
+
+[BestClient Light]
+Trail image
+== Картинка следа
+
+[BestClient Light]
+No images in CTrails folder
+== Нет картинок в папке CTrails
+
+[BestClient Light]
+Enable better UI
+== Включить улучшенный UI
+
+[BestClient Light]
+Better checkbox
+== Улучшенный чекбокс
+
+[BestClient Light]
+Better scrollbar
+== Улучшенный скроллбар
+
+[BestClient Light]
+Better tab option
+== Улучшенные вкладки
+
+[BestClient Light]
+Left
+== Слева
+
+[BestClient Light]
+Right
+== Справа
+
+[BestClient Light]
+Better color picker
+== Улучшенный выбор цвета
+
+[BestClient Light]
+Better font
+== Улучшенный шрифт
+
+[BestClient Light]
+UI Themes
+== Темы UI
+
+[BestClient Light]
+Scrollbar
+== Скроллбар
+
+[BestClient Light]
+Button
+== Кнопка
+
+[BestClient Light]
+Droplist
+== Дроплист
+
+[BestClient Light]
+Input field
+== Поле ввода
+
+[BestClient Light]
+Function block
+== Блок функции
+
+[BestClient Light]
+UI background
+== Фон UI
+
+[BestClient Light]
+Settings tabs
+== Вкладки настроек
+
+[BestClient Light]
+Badge
+== Бейдж
+
+[BestClient Light]
+Binds
+== Бинды
+
+[BestClient Light]
+Accent
+== Акцент
+
+[BestClient Light]
+Enable colorable background
+== Включить цветной фон
+
+[BestClient Light]
+Background color
+== Цвет фона
+
+[BestClient Light]
+Exported!
+== Экспортировано!
+
+[BestClient Light]
+Export
+== Экспорт
+
+[BestClient Light]
+Imported!
+== Импортировано!
+
+[BestClient Light]
+Import
+== Импорт
+
+[BestClient Light]
+Copy theme to clipboard
+== Копировать тему в буфер
+
+[BestClient Light]
+Paste theme from clipboard
+== Вставить тему из буфера
+
+[BestClient Light]
+Motion Blur
+== Моушен блюр
+
+[BestClient Light]
+Enable motion blur
+== Включить моушен блюр
+
+[BestClient Light]
+Blend strength
+== Сила смешивания
+
+[BestClient Light]
+Animations
+== Анимации
+
+[BestClient Light]
+Enable animations
+== Включить анимации
+
+[BestClient Light]
+Settings animation
+== Анимация настроек
+
+[BestClient Light]
+Settings (ms)
+== Настройки (мс)
+
+[BestClient Light]
+Chat message animations
+== Анимации сообщений чата
+
+[BestClient Light]
+Chat message (ms)
+== Сообщение чата (мс)
+
+[BestClient Light]
+Chat open animation
+== Анимация открытия чата
+
+[BestClient Light]
+Chat open (ms)
+== Открытие чата (мс)
+
+[BestClient Light]
+Chat typing animation
+== Анимация печати в чате
+
+[BestClient Light]
+Chat typing (ms)
+== Печать в чате (мс)
+
+[BestClient Light]
+Killfeed animation
+== Анимация киллфида
+
+[BestClient Light]
+Killfeed (ms)
+== Киллфид (мс)
+
+[BestClient Light]
+Main menu animation
+== Анимация главного меню
+
+[BestClient Light]
+Main menu speed
+== Скорость главного меню
+
+[BestClient Light]
+Music Player
+== Музыкальный плеер
+
+[BestClient Light]
+Enable music player
+== Включить музыкальный плеер
+
+[BestClient Light]
+Static
+== Статик
+
+[BestClient Light]
+Cover
+== Обложка
+
+[BestClient Light]
+Static color
+== Статик-цвет
+
+[BestClient Light]
+Visualizer mode
+== Режим визуалайзера
+
+[BestClient Light]
+Bottom
+== Снизу
+
+[BestClient Light]
+Center
+== Центр
+
+[BestClient Light]
+Up
+== Вверх
+
+[BestClient Light]
+Text scale
+== Масштаб текста
+
+[BestClient Light]
+Columns
+== Колонки
+
+[BestClient Light]
+Rounding
+== Скругление
+
+[BestClient Light]
+Soft
+== Софт
+
+[BestClient Light]
+Show song lyrics
+== Показывать текст песни
+
+[BestClient Light]
+Show current time
+== Показывать текущее время
+
+[BestClient Light]
+Keystrokes
+== Кейстроки
+
+[BestClient Light]
+Enable keyboard
+== Включить клавиатуру
+
+[BestClient Light]
+Full
+== Фулл
+
+[BestClient Light]
+Only A/D
+== Только A/D
+
+[BestClient Light]
+Pressed opacity
+== Прозрачность нажатия
+
+[BestClient Light]
+Enable LMB
+== Включить ЛКМ
+
+[BestClient Light]
+Enable RMB
+== Включить ПКМ
+
+[BestClient Light]
+Enable Space
+== Включить Space
+
+[BestClient Light]
+Aspect Ratio
+== Соотношение сторон
+
+[BestClient Light]
+Off (default)
+== Выкл (по умолчанию)
+
+[BestClient Light]
+Preset
+== Пресет
+
+[BestClient Light]
+Game only
+== Только игра
+
+[BestClient Light]
+Game no HUD
+== Игра без HUD
+
+[BestClient Light]
+Custom size
+== Свой размер
+
+[BestClient Light]
+Cursor as without stretch
+== Курсор как без растяжения
+
+[BestClient Light]
+Looks like you're on a server where this feature is forbidden
+== Похоже, на этом сервере эта фича запрещена
+
+[BestClient Light]
+Unavailable while camera zoom is disabled
+== Недоступно, пока зум камеры выключен
+
+[BestClient Light]
+ticks
+== тики
+
+[BestClient Light]
+Inputs
+== Инпуты
+
+[BestClient Light]
+Enable Inputs
+== Включить инпуты
+
+[BestClient Light]
+Fast
+== Фаст
+
+[BestClient Light]
+Best
+== Бест
+
+[BestClient Light]
+Saiko
+== Сайко
+
+[BestClient Light]
+Delta
+== Дельта
+
+[BestClient Light]
+Cloud
+== Клауд
+
+[BestClient Light]
+Light
+== Лайт
+
+[BestClient Light]
+Azure
+== Азур
+
+[BestClient Light]
+Ancient
+== Эйншент
+
+[BestClient Light]
+Prediction offset
+== Предикшен оффсет
+
+[BestClient Light]
+Fast Input others
+== Фаст инпут других
+
+[BestClient Light]
+Smoothing
+== Сглаживание
+
+[BestClient Light]
+Latency compensation
+== Компенсация задержки
+
+[BestClient Light]
+Interpolation
+== Интерполяция
+
+[BestClient Light]
+Linear
+== Линейная
+
+[BestClient Light]
+Cubic
+== Кубическая
+
+[BestClient Light]
+Smooth
+== Плавная
+
+[BestClient Light]
+Best input others
+== Бест инпут других
+
+[BestClient Light]
+Saiko input others
+== Сайко инпут других
+
+[BestClient Light]
+Delta input others
+== Дельта инпут других
+
+[BestClient Light]
+F input others
+== F инпут других
+
+[BestClient Light]
+Cloud input others
+== Клауд инпут других
+
+[BestClient Light]
+Hook amount
+== Оффсет хука
+
+[BestClient Light]
+Light input others
+== Лайт инпут других
+
+[BestClient Light]
+Azure input others
+== Азур инпут других
+
+[BestClient Light]
+Others offset
+== Оффсет других
+
+[BestClient Light]
+Ancient input others
+== Эйншент инпут других
+
+[BestClient Light]
+Sub-Tick aiming
+== Сабтик аиминг
+
+[BestClient Light]
+Repredict on mid-tick hook direction change (may lag)
+== Репредикт при смене направления хука в середине тика (может лагать)
+
+[BestClient Light]
+Auto margin
+== Автомаргин
+
+[BestClient Light]
+Snap Tap
+== Снап тап
+
+[BestClient Light]
+Off
+== Выкл
+
+[BestClient Light]
+Delay
+== Задержка
+
+[BestClient Light]
+Gores mode
+== Режим горес
+
+[BestClient Light]
+Enable gores mode
+== Включить режим горес
+
+[BestClient Light]
+Disable if you have shotgun, grenade or laser
+== Выключать, если есть дробовик, граната или лазер
+
+[BestClient Light]
+Optimizer
+== Оптимизатор
+
+[BestClient Light]
+Enable optimizer
+== Включить оптимизатор
+
+[BestClient Light]
+Disable all particles render
+== Отключить рендер всех частиц
+
+[BestClient Light]
+Disable map quads render
+== Отключить рендер квадов карты
+
+[BestClient Light]
+Disable high detail
+== Отключить высокую детализацию
+
+[BestClient Light]
+FPS fog (cull outside limit)
+== FPS-туман (отрезать за лимитом)
+
+[BestClient Light]
+FPS fog
+== FPS-туман
+
+[BestClient Light]
+Render FPS fog rectangle
+== Рендерить прямоугольник FPS-тумана
+
+[BestClient Light]
+Cull map tiles outside FPS fog
+== Отсекать тайлы карты за FPS-туманом
+
+[BestClient Light]
+Radius
+== Радиус
+
+[BestClient Light]
+Zoom %
+== Зум %
+
+[BestClient Light]
+Radius (tiles)
+== Радиус (тайлы)
+
+[BestClient Light]
+Visible area (%)
+== Видимая область (%)
+
+[BestClient Light]
+Performance
+== Производительность
+
+[BestClient Light]
+High DDNet Process Priority
+== Высокий приоритет процесса DDNet
+
+[BestClient Light]
+Lower Discords Process Priority
+== Понизить приоритет процесса Discord
+
+[BestClient Light]
+Gameplay QoL
+== Удобства геймплея
+
+[BestClient Light]
+Automatic update
+== Автообновление
+
+[BestClient Light]
+Cinematic camera
+== Синематик камера
+
+[BestClient Light]
+Strength
+== Сила
+
+[BestClient Light]
+Extend zoom (0.5 steps)
+== Расширить зум (шаг 0.5)
+
+[BestClient Light]
+Better spectate
+== Беттер спектейт
+
+[BestClient Light]
+Replace your say /pause bind (default: Q) with +specpause (pause/spec radio)
+== Заменить бинд say /pause (по умолчанию: Q) на +specpause (пауза/спек радио)
+
+[BestClient Light]
+Show delay
+== Показывать задержку
+
+[BestClient Light]
+Notify when moved in spec
+== Уведомлять, когда тебя двигают в спеке
+
+[BestClient Light]
+Notification text
+== Текст уведомления
+
+[BestClient Light]
+Lock team automatically after joining
+== Автолок команды после входа
+
+[BestClient Light]
+Auto lock delay
+== Задержка автолока
+
+[BestClient Light]
+Confirm before quitting
+== Подтверждение перед выходом
+
+[BestClient Light]
+Moving/ego tiles prediction
+== Предикшен мувинг/эго тайлов
+
+[BestClient Light]
+Fast Actions
+== Фаст экшенс
+
+[BestClient Light]
+Enable Fast Actions
+== Включить фаст экшенс
+
+[BestClient Light]
+Selected slot
+== Выбранный слот
+
+[BestClient Light]
+Name:
+== Имя:
+
+[BestClient Light]
+Name (optional)
+== Имя (необязательно)
+
+[BestClient Light]
+Clear command
+== Очистить команду
+
+[BestClient Light]
+In game: hold bind key, press 1..6, release key to execute
+== В игре: зажми бинд, нажми 1..6, отпусти клавишу, чтобы выполнить
+
+[BestClient Light]
+Fast Actions key
+== Клавиша фаст экшенс
+
+[BestClient Light]
+Finish Prediction
+== Финиш предикшен
+
+[BestClient Light]
+Enable finish prediction
+== Включить финиш предикшен
+
+[BestClient Light]
+Show time
+== Показывать время
+
+[BestClient Light]
+Time left
+== Оставшееся время
+
+[BestClient Light]
+Finish time
+== Время финиша
+
+[BestClient Light]
+Show milliseconds
+== Показывать миллисекунды
+
+[BestClient Light]
+Show percentage
+== Показывать процент
+
+[BestClient Light]
+Show always
+== Показывать всегда
+
+[BestClient Light]
+Consider freeze walls
+== Учитывать фриз-стены
+
+[BestClient Light]
+Edge Info
+== Эдж инфо
+
+[BestClient Light]
+Show edge info
+== Показывать эдж инфо
+
+[BestClient Light]
+Show edge info about freeze
+== Эдж инфо про фриз
+
+[BestClient Light]
+Show edge info about jumps
+== Эдж инфо про прыжки
+
+[BestClient Light]
+Color when over freeze
+== Цвет над фризом
+
+[BestClient Light]
+Color when over kill
+== Цвет над киллом
+
+[BestClient Light]
+Color when falling safely
+== Цвет безопасного падения
+
+[BestClient Light]
+Chat QoL
+== Удобства чата
+
+[BestClient Light]
+Save unsent messages
+== Сохранять неотправленные сообщения
+
+[BestClient Light]
+Silent typing
+== Тихая печать
+
+[BestClient Light]
+Commands in other layout
+== Команды в другой раскладке
+
+[BestClient Light]
+Reply/copy message menu
+== Меню ответа/копирования сообщения
+
+[BestClient Light]
+Notify about saves on map
+== Уведомлять о сейвах на карте
+
+[BestClient Light]
+Twitch Chat
+== Твич-чат
+
+[BestClient Light]
+Nick
+== Ник
+
+[BestClient Light]
+Stop
+== Стоп
+
+[BestClient Light]
+Start
+== Старт
+
+[BestClient Light]
+Browser Utils
+== Браузер утилиты
+
+[BestClient Light]
+Auto server list refresh
+== Автообновление списка серверов
+
+[BestClient Light]
+Seconds
+== Секунды
+
+[BestClient Light]
+Short EGO/KoG server name
+== Короткое имя сервера EGO/KoG
+
+[BestClient Light]
+Show finished map on EGO/LEGIT-NET
+== Показывать пройденную карту на EGO/LEGIT-NET
+
+[BestClient Light]
+Use BestClient MasterServer
+== Использовать мастерсервер BestClient
+
+[BestClient Light]
+Rollback Demo
+== Роллбэк демо
+
+[BestClient Light]
+Enable rollback demo recording
+== Включить запись роллбэк демо
+
+[BestClient Light]
+Rollback length
+== Длина роллбэка
+
+[BestClient Light]
+Rollback bind
+== Бинд роллбэка
+
+[BestClient Light]
+Focus Mode
+== Фокус-режим
+
+[BestClient Light]
+Enable Focus Mode
+== Включить фокус-режим
+
+[BestClient Light]
+Hide Player Names
+== Скрыть имена игроков
+
+[BestClient Light]
+Hide Visual Effects
+== Скрыть визуальные эффекты
+
+[BestClient Light]
+Hide HUD
+== Скрыть HUD
+
+[BestClient Light]
+Hide Song Player
+== Скрыть плеер
+
+[BestClient Light]
+Hide Unnecessary UI
+== Скрыть лишний UI
+
+[BestClient Light]
+Hide Chat
+== Скрыть чат
+
+[BestClient Light]
+Hide Scoreboard
+== Скрыть скорборд
+
+[BestClient Light]
+Auto reply when chat is hidden
+== Автоответ, когда чат скрыт
+
+[BestClient Light]
+Focus mode bind
+== Бинд фокус-режима
+
+[BestClient Light]
+Radius (tiles)
+== Радиус (тайлы)
+
+[BestClient Light]
+Client Indicator
+== Индикатор клиента
+
+[BestClient Light]
+Show indicator in name plates
+== Показывать индикатор в неймплейтах
+
+[BestClient Light]
+Show above yourself
+== Показывать над собой
+
+[BestClient Light]
+Name plate indicator size
+== Размер индикатора в неймплейте
+
+[BestClient Light]
+Show indicator in scoreboard
+== Показывать индикатор в скорборде
+
+[BestClient Light]
+Scoreboard indicator size
+== Размер индикатора в скорборде
+
+[BestClient Light]
+BestClient Light Links
+== Ссылки BestClient Light
+
+[BestClient Light]
+Telegram
+== Telegram
+
+[BestClient Light]
+Check update
+== Чек апдейт
+
+[BestClient Light]
+Config Files
+== Файлы конфигов
+
+[BestClient Light]
+BestClient Light Settings
+== Настройки BestClient Light
+
+[BestClient Light]
+BestClient Light Developers
+== Разработчики BestClient Light
+
+[BestClient Light]
+Hide Settings Tabs
+== Скрыть вкладки настроек
+
+[BestClient Light]
+Custom hooks
+== Кастомные хуки
+
+[BestClient Light]
+Hook
+== Хук
+
+[BestClient Light]
+None
+== Нет
+
+[BestClient Light]
+Whirlwind
+== Вихрь
+
+[BestClient Light]
+Black hole
+== Чёрная дыра
+
+[BestClient Light]
+Magic
+== Магия
+
+[BestClient Light]
+Fire
+== Огонь
+
+[BestClient Light]
+Troll
+== Тролль
+
+[BestClient Light]
+Lightning
+== Молния
+
+[BestClient Light]
+Tentacle
+== Щупальце
+
+[BestClient Light]
+Style the hook
+== Стилизовать хук
+
+[BestClient Light]
+Style the tip
+== Стилизовать кончик
+
+[BestClient Light]
+Grow time
+== Время роста
+
+[BestClient Light]
+Grab gust
+== Порыв захвата
+
+[BestClient Light]
+Eye
+== Глаз
+
+[BestClient Light]
+Wind lines
+== Линии ветра
+
+[BestClient Light]
+Spin speed
+== Скорость вращения
+
+[BestClient Light]
+Line thickness
+== Толщина линии
+
+[BestClient Light]
+Wind opacity
+== Прозрачность ветра
+
+[BestClient Light]
+Leaves
+== Листья
+
+[BestClient Light]
+Dust
+== Пыль
+
+[BestClient Light]
+Wind color
+== Цвет ветра
+
+[BestClient Light]
+Disk
+== Диск
+
+[BestClient Light]
+Matter
+== Материя
+
+[BestClient Light]
+Spin
+== Вращение
+
+[BestClient Light]
+Disk color
+== Цвет диска
+
+[BestClient Light]
+Runes
+== Руны
+
+[BestClient Light]
+Sparkles
+== Искры
+
+[BestClient Light]
+Spell color
+== Цвет заклинания
+
+[BestClient Light]
+Smoke
+== Дым
+
+[BestClient Light]
+Flames
+== Пламя
+
+[BestClient Light]
+Embers
+== Угли
+
+[BestClient Light]
+Fire color
+== Цвет огня
+
+[BestClient Light]
+Rays
+== Лучи
+
+[BestClient Light]
+Flow
+== Поток
+
+[BestClient Light]
+Glitter
+== Блёстки
+
+[BestClient Light]
+Ribbon width
+== Ширина ленты
+
+[BestClient Light]
+Wall arcs
+== Дуги у стены
+
+[BestClient Light]
+Jitter
+== Дрожание
+
+[BestClient Light]
+Forks
+== Развилки
+
+[BestClient Light]
+Sparks
+== Искры
+
+[BestClient Light]
+Lightning color
+== Цвет молнии
+
+[BestClient Light]
+Suckers
+== Присоски
+
+[BestClient Light]
+Writhing
+== Извивание
+
+[BestClient Light]
+Thickness
+== Толщина
+
+[BestClient Light]
+Slime
+== Слизь
+
+[BestClient Light]
+Flesh color
+== Цвет плоти
+
+[BestClient Light]
+Hook effects
+== Эффекты хука
+
+[BestClient Light]
+Air jump ring
+== Кольцо прыжка в воздухе
+
+[BestClient Light]
+Disable jump particles
+== Отключить частицы прыжка
+
+[BestClient Light]
+Hammer slash
+== Взмах молота
+
+[BestClient Light]
+Disable hammer particles
+== Отключить частицы молота
+
+[BestClient Light]
+Hook lasso
+== Лассо хука
+
+[BestClient Light]
+Hook box
+== Бокс хука
+
+[BestClient Light]
+Hook hold
+== Удержание хука
+
+[BestClient Light]
+Hold aura
+== Аура удержания
+
+[BestClient Light]
+Hold burst
+== Вспышка удержания
+
+[BestClient Light]
+Energy motes
+== Частицы энергии
+
+[BestClient Light]
+Weather
+== Погода
+
+[BestClient Light]
+Snow
+== Снег
+
+[BestClient Light]
+Rain
+== Дождь
+
+[BestClient Light]
+Fireflies
+== Светлячки
+
+[BestClient Light]
+Amount
+== Количество
+
+[BestClient Light]
+Dust color
+== Цвет пыли
+
+[BestClient Light]
+Rain color
+== Цвет дождя
+
+[BestClient Light]
+Firefly color
+== Цвет светлячков
+
+[BestClient Light]
+Dots
+== Точки
+
+[BestClient Light]
+Snowflakes
+== Снежинки
+
+[BestClient Light]
+Snow color
+== Цвет снега
+
+[BestClient Light]
+Freeze lifesteal
+== Фриз лайфстил
+
+[BestClient Light]
+Shield
+== Щит
+
+[BestClient Light]
+Reach
+== Дальность
+
+[BestClient Light]
+Frost
+== Мороз
+
+[BestClient Light]
+Custom hook color
+== Свой цвет хука
+
+[BestClient Light]
+Cold color
+== Холодный цвет
+
+[BestClient Light]
+Freeze lightning
+== Фриз-молния
+
+[BestClient Light]
+Impact
+== Удар
+
+[BestClient Light]
+Branches
+== Ветки
+
+[BestClient Light]
+Shake
+== Тряска
+
+[BestClient Light]
+Strike me
+== Ударить в меня
+
+[BestClient Light]
+Join a server to preview the lightning
+== Зайди на сервер, чтобы увидеть превью молнии
+
+[BestClient Light]
+Enabled
+== Включено
+
+[BestClient Light]
+Scale
+== Масштаб
+
+[BestClient Light]
+Reset scale
+== Сбросить масштаб
+
+[BestClient Light]
+Reset position
+== Сбросить позицию
+
+[BestClient Light]
+Reset all
+== Сбросить всё
+
+[BestClient Light]
+disabled
+== выключено
+
+[BestClient Light]
+preview
+== превью
+
+[BestClient Light]
+Reset All
+== Сбросить всё
+
+[BestClient Light]
+Disabled.
+== Выключено.
+
+[BestClient Light]
+Failed to load PNG.
+== Не удалось загрузить PNG.
+
+[BestClient Light]
+Failed to upload PNG.
+== Не удалось отправить PNG.
+
+[BestClient Light]
+Loaded image.
+== Картинка загружена.
+
+[BestClient Light]
+Failed to read file.
+== Не удалось прочитать файл.
+
+[BestClient Light]
+Failed to upload image.
+== Не удалось отправить картинку.
+
+[BestClient Light]
+Failed to decode image.
+== Не удалось декодировать картинку.
+
+[BestClient Light]
+Loaded animated image.
+== Анимированная картинка загружена.
+
+[BestClient Light]
+Video backgrounds are unavailable in this build.
+== Видеофоны недоступны в этой сборке.
+
+[BestClient Light]
+Failed to open video.
+== Не удалось открыть видео.
+
+[BestClient Light]
+Failed to read video info.
+== Не удалось прочитать инфо видео.
+
+[BestClient Light]
+No video stream found.
+== Видеопоток не найден.
+
+[BestClient Light]
+Unsupported video codec.
+== Неподдерживаемый видеокодек.
+
+[BestClient Light]
+Failed to initialize video decoder.
+== Не удалось запустить видео декодер.
+
+[BestClient Light]
+Invalid video dimensions.
+== Неверный размер видео.
+
+[BestClient Light]
+Failed to allocate video frames.
+== Не удалось выделить кадры видео.
+
+[BestClient Light]
+Failed to allocate RGBA frame.
+== Не удалось выделить RGBA-кадр.
+
+[BestClient Light]
+Failed to initialize video scaler.
+== Не удалось запустить видеоскейлер.
+
+[BestClient Light]
+Failed to decode first video frame.
+== Не удалось декодировать первый кадр видео.
+
+[BestClient Light]
+Loaded video.
+== Видео загружено.
+
+[BestClient Light]
+No media selected.
+== Медиа не выбрано.
+
+[BestClient Light]
+Failed while decoding video.
+== Ошибка при декодировании видео.
+
+[BestClient Light]
+Type to search settings
+== Введи текст для поиска настроек
+
+[BestClient Light]
+Element
+== Элемент
+
+[BestClient Light]
+Stats counter
+== Счётчик статистики
+
+[BestClient Light]
+Enable stats counter
+== Включить счётчик статистики
+
+[BestClient Light]
+Show jumps
+== Показывать прыжки
+
+[BestClient Light]
+Show hits
+== Показывать удары
+
+[BestClient Light]
+Show saves
+== Показывать сейвы
+
+[BestClient Light]
+Show freezes
+== Показывать фризы
+
+[BestClient Light]
+Enable in team 0
+== Включать в команде 0
+
+[BestClient Light]
+Minimap
+== Миникарта
+
+[BestClient Light]
+Enable minimap
+== Включить миникарту
+
+[BestClient Light]
+Show minimap in HUD
+== Показывать миникарту в HUD
+
+[BestClient Light]
+Minimap zoom
+== Зум миникарты
+
+[BestClient Light]
+Minimap alpha
+== Прозрачность миникарты
+
+[BestClient Light]
+Tee size
+== Размер тии
+
+[BestClient Light]
+Sync zoom with game
+== Синхронизировать зум с игрой
+
+[BestClient Light]
+Show players
+== Показывать игроков
+
+[BestClient Light]
+Show other teams
+== Показывать чужие команды
+
+[BestClient Light]
+Scale tee with zoom
+== Масштаб тии от зума
+
+[BestClient Light]
+Show last alive
+== Показывать последнего живого
+
+[BestClient Light]
+Map peek
+== Просмотр карты
+
+[BestClient Light]
+Display map progress
+== Прогресс карты
+
+[BestClient Light]
+Full map
+== Полная карта
+
+[BestClient Light]
+Open full map
+== Открыть полную карту
+
+[BestClient Light]
+Platforms
+== Платформы
+
+[BestClient Light]
+Jumps
+== Прыжки
+
+[BestClient Light]
+Hits
+== Удары
+
+[BestClient Light]
+Saves
+== Сейвы
+
+[BestClient Light]
+Freezes
+== Фризы
+
+[BestClient Light]
+Display marks in game
+== Показывать метки в игре
+
+[BestClient Light]
+Clear marks
+== Очистить метки

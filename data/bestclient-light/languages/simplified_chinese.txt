@@ -1,0 +1,1611 @@
+[BestClient Light]
+Checkbox
+== 复选框
+
+[BestClient Light]
+Sample text Aa
+== 示例文本 Aa
+
+[BestClient Light]
+Legacy
+== 旧界面
+
+[BestClient Light]
+Better UI
+== 改进界面
+
+[BestClient Light]
+Choose Legacy
+== 选择旧界面
+
+[BestClient Light]
+Choose Better UI
+== 选择改进界面
+
+[BestClient Light]
+Visuals
+== 视觉
+
+[BestClient Light]
+Gameplay
+== 玩法
+
+[BestClient Light]
+Others
+== 其他
+
+[BestClient Light]
+Info
+== 信息
+
+[BestClient Light]
+HUD editor
+== HUD 编辑器
+
+[BestClient Light]
+Open in HUD editor
+== 在 HUD 编辑器中打开
+
+[BestClient Light]
+Join a game first
+== 请先进入游戏
+
+[BestClient Light]
+Visuals QoL
+== 视觉便利
+
+[BestClient Light]
+Show coordinates above tees
+== 在 Tee 上方显示坐标
+
+[BestClient Light]
+Show real hitbox
+== 显示真实碰撞箱
+
+[BestClient Light]
+Real hitbox dot color
+== 真实碰撞箱点颜色
+
+[BestClient Light]
+Show player below indicator
+== 显示下方玩家指示
+
+[BestClient Light]
+Show current checkpoint
+== 显示当前检查点
+
+[BestClient Light]
+Show points in tab
+== 在记分板中显示分数
+
+[BestClient Light]
+Show friend icon in scoreboard
+== 在记分板中显示好友图标
+
+[BestClient Light]
+Show spectator nicknames
+== 显示观战者昵称
+
+[BestClient Light]
+Show vote percentage
+== 显示投票百分比
+
+[BestClient Light]
+Display max FPS
+== 显示最高 FPS
+
+[BestClient Light]
+BestClient Light discord rpc (restart requires)
+== BestClient Light Discord RPC（需要重启）
+
+[BestClient Light]
+Bind/Emote wheel scale
+== 按键/表情轮盘缩放
+
+[BestClient Light]
+Scoreboard scale
+== 记分板缩放
+
+[BestClient Light]
+UI scale
+== 界面缩放
+
+[BestClient Light]
+Corner indicator
+== 角落指示
+
+[BestClient Light]
+Enable corner indicator
+== 启用角落指示
+
+[BestClient Light]
+Only in team
+== 仅队伍中
+
+[BestClient Light]
+Show alive teammates
+== 显示存活队友
+
+[BestClient Light]
+Show frozen teammates
+== 显示冻结队友
+
+[BestClient Light]
+Indicate last teammate
+== 标出最后一名队友
+
+[BestClient Light]
+Scale by distance
+== 按距离缩放
+
+[BestClient Light]
+Ninja skin when frozen
+== 冻结时使用忍者皮肤
+
+[BestClient Light]
+Alive size
+== 存活大小
+
+[BestClient Light]
+Frozen size
+== 冻结大小
+
+[BestClient Light]
+Last teammate size
+== 最后队友大小
+
+[BestClient Light]
+Use custom colors
+== 使用自定义颜色
+
+[BestClient Light]
+Alive color
+== 存活颜色
+
+[BestClient Light]
+Frozen color
+== 冻结颜色
+
+[BestClient Light]
+Last teammate color
+== 最后队友颜色
+
+[BestClient Light]
+Chat Bubbles
+== 聊天气泡
+
+[BestClient Light]
+Show chat bubbles above players
+== 在玩家头顶显示聊天气泡
+
+[BestClient Light]
+Show chat bubbles above you
+== 在自己头顶显示聊天气泡
+
+[BestClient Light]
+Show chat bubbles in demo
+== 在演示中显示聊天气泡
+
+[BestClient Light]
+Chat bubble size
+== 聊天气泡大小
+
+[BestClient Light]
+Show for
+== 显示时长
+
+[BestClient Light]
+Fade in
+== 淡入
+
+[BestClient Light]
+Fade out
+== 淡出
+
+[BestClient Light]
+Stack animation
+== 堆叠动画
+
+[BestClient Light]
+Corner rounding
+== 圆角
+
+[BestClient Light]
+Text
+== 文本
+
+[BestClient Light]
+Outline
+== 描边
+
+[BestClient Light]
+Mode
+== 模式
+
+[BestClient Light]
+Skin
+== 皮肤
+
+[BestClient Light]
+Custom
+== 自定义
+
+[BestClient Light]
+Cube
+== 方块
+
+[BestClient Light]
+Size
+== 大小
+
+[BestClient Light]
+Color mode
+== 颜色模式
+
+[BestClient Light]
+Media Background
+== 媒体背景
+
+[BestClient Light]
+Enable to main menu
+== 用于主菜单
+
+[BestClient Light]
+Enable to game background
+== 用于游戏背景
+
+[BestClient Light]
+No media files in backgrounds folder
+== backgrounds 文件夹中没有媒体文件
+
+[BestClient Light]
+Map offset
+== 地图偏移
+
+[BestClient Light]
+0 keeps the image fixed to the screen. Higher values add camera parallax. Move the camera to see the effect.
+== 0 表示图片固定在屏幕上。数值越大，镜头视差越强。移动镜头即可看到效果。
+
+[BestClient Light]
+Hidden: overlay entities is 0.
+== 已隐藏：overlay entities 为 0。
+
+[BestClient Light]
+Cursor Trail
+== 光标拖尾
+
+[BestClient Light]
+Enable
+== 启用
+
+[BestClient Light]
+Cursor
+== 光标
+
+[BestClient Light]
+Trail size
+== 拖尾大小
+
+[BestClient Light]
+Number of frames
+== 帧数
+
+[BestClient Light]
+Opacity
+== 不透明度
+
+[BestClient Light]
+Sampling FPS
+== 采样 FPS
+
+[BestClient Light]
+Disable movement
+== 禁用移动
+
+[BestClient Light]
+Trail image
+== 拖尾图片
+
+[BestClient Light]
+No images in CTrails folder
+== CTrails 文件夹中没有图片
+
+[BestClient Light]
+Enable better UI
+== 启用改进界面
+
+[BestClient Light]
+Better checkbox
+== 改进复选框
+
+[BestClient Light]
+Better scrollbar
+== 改进滚动条
+
+[BestClient Light]
+Better tab option
+== 改进标签页
+
+[BestClient Light]
+Left
+== 左侧
+
+[BestClient Light]
+Right
+== 右侧
+
+[BestClient Light]
+Better color picker
+== 改进取色器
+
+[BestClient Light]
+Better font
+== 改进字体
+
+[BestClient Light]
+UI Themes
+== 界面主题
+
+[BestClient Light]
+Scrollbar
+== 滚动条
+
+[BestClient Light]
+Button
+== 按钮
+
+[BestClient Light]
+Droplist
+== 下拉列表
+
+[BestClient Light]
+Input field
+== 输入框
+
+[BestClient Light]
+Function block
+== 功能块
+
+[BestClient Light]
+UI background
+== 界面背景
+
+[BestClient Light]
+Settings tabs
+== 设置标签
+
+[BestClient Light]
+Badge
+== 徽章
+
+[BestClient Light]
+Binds
+== 按键
+
+[BestClient Light]
+Accent
+== 强调色
+
+[BestClient Light]
+Enable colorable background
+== 启用可着色背景
+
+[BestClient Light]
+Background color
+== 背景颜色
+
+[BestClient Light]
+Exported!
+== 已导出！
+
+[BestClient Light]
+Export
+== 导出
+
+[BestClient Light]
+Imported!
+== 已导入！
+
+[BestClient Light]
+Import
+== 导入
+
+[BestClient Light]
+Copy theme to clipboard
+== 复制主题到剪贴板
+
+[BestClient Light]
+Paste theme from clipboard
+== 从剪贴板粘贴主题
+
+[BestClient Light]
+Enable motion blur
+== 启用动态模糊
+
+[BestClient Light]
+Blend strength
+== 混合强度
+
+[BestClient Light]
+Animations
+== 动画
+
+[BestClient Light]
+Enable animations
+== 启用动画
+
+[BestClient Light]
+Settings animation
+== 设置动画
+
+[BestClient Light]
+Settings (ms)
+== 设置（毫秒）
+
+[BestClient Light]
+Chat message animations
+== 聊天消息动画
+
+[BestClient Light]
+Chat message (ms)
+== 聊天消息（毫秒）
+
+[BestClient Light]
+Chat open animation
+== 聊天打开动画
+
+[BestClient Light]
+Chat open (ms)
+== 打开聊天（毫秒）
+
+[BestClient Light]
+Chat typing animation
+== 聊天输入动画
+
+[BestClient Light]
+Chat typing (ms)
+== 聊天输入（毫秒）
+
+[BestClient Light]
+Killfeed animation
+== 击杀信息动画
+
+[BestClient Light]
+Killfeed (ms)
+== 击杀信息（毫秒）
+
+[BestClient Light]
+Main menu animation
+== 主菜单动画
+
+[BestClient Light]
+Main menu speed
+== 主菜单速度
+
+[BestClient Light]
+Music Player
+== 音乐播放器
+
+[BestClient Light]
+Enable music player
+== 启用音乐播放器
+
+[BestClient Light]
+Static
+== 静态
+
+[BestClient Light]
+Cover
+== 封面
+
+[BestClient Light]
+Static color
+== 静态颜色
+
+[BestClient Light]
+Visualizer mode
+== 可视化模式
+
+[BestClient Light]
+Bottom
+== 底部
+
+[BestClient Light]
+Center
+== 居中
+
+[BestClient Light]
+Up
+== 向上
+
+[BestClient Light]
+Text scale
+== 文本缩放
+
+[BestClient Light]
+Columns
+== 柱状
+
+[BestClient Light]
+Rounding
+== 圆角
+
+[BestClient Light]
+Soft
+== 柔和
+
+[BestClient Light]
+Show song lyrics
+== 显示歌词
+
+[BestClient Light]
+Show current time
+== 显示当前时间
+
+[BestClient Light]
+Keystrokes
+== 按键显示
+
+[BestClient Light]
+Enable keyboard
+== 启用键盘
+
+[BestClient Light]
+Full
+== 完整
+
+[BestClient Light]
+Only A/D
+== 仅 A/D
+
+[BestClient Light]
+Pressed opacity
+== 按下不透明度
+
+[BestClient Light]
+Enable LMB
+== 启用左键
+
+[BestClient Light]
+Enable RMB
+== 启用右键
+
+[BestClient Light]
+Enable Space
+== 启用空格
+
+[BestClient Light]
+Aspect Ratio
+== 宽高比
+
+[BestClient Light]
+Off (default)
+== 关闭（默认）
+
+[BestClient Light]
+Preset
+== 预设
+
+[BestClient Light]
+Game only
+== 仅游戏
+
+[BestClient Light]
+Game no HUD
+== 游戏无 HUD
+
+[BestClient Light]
+Custom size
+== 自定义大小
+
+[BestClient Light]
+Cursor as without stretch
+== 光标如同未拉伸
+
+[BestClient Light]
+Looks like you're on a server where this feature is forbidden
+== 当前服务器似乎禁止此功能
+
+[BestClient Light]
+Unavailable while camera zoom is disabled
+== 镜头缩放关闭时不可用
+
+[BestClient Light]
+ticks
+== tick
+
+[BestClient Light]
+Inputs
+== 输入
+
+[BestClient Light]
+Enable Inputs
+== 启用输入
+
+[BestClient Light]
+Fast
+== 快速
+
+[BestClient Light]
+Best
+== 最佳
+
+[BestClient Light]
+Saiko
+== Saiko
+
+[BestClient Light]
+Delta
+== Delta
+
+[BestClient Light]
+Cloud
+== Cloud
+
+[BestClient Light]
+Light
+== Light
+
+[BestClient Light]
+Azure
+== Azure
+
+[BestClient Light]
+Ancient
+== Ancient
+
+[BestClient Light]
+Prediction offset
+== 预测偏移
+
+[BestClient Light]
+Fast Input others
+== 快速输入（其他玩家）
+
+[BestClient Light]
+Smoothing
+== 平滑
+
+[BestClient Light]
+Latency compensation
+== 延迟补偿
+
+[BestClient Light]
+Interpolation
+== 插值
+
+[BestClient Light]
+Linear
+== 线性
+
+[BestClient Light]
+Cubic
+== 三次
+
+[BestClient Light]
+Smooth
+== 平滑
+
+[BestClient Light]
+Best input others
+== 最佳输入（其他玩家）
+
+[BestClient Light]
+Saiko input others
+== Saiko 输入（其他玩家）
+
+[BestClient Light]
+Delta input others
+== Delta 输入（其他玩家）
+
+[BestClient Light]
+F input others
+== F 输入（其他玩家）
+
+[BestClient Light]
+Cloud input others
+== Cloud 输入（其他玩家）
+
+[BestClient Light]
+Hook amount
+== 钩索时间
+
+[BestClient Light]
+Light input others
+== Light 输入（其他玩家）
+
+[BestClient Light]
+Azure input others
+== Azure 输入（其他玩家）
+
+[BestClient Light]
+Others offset
+== 其他玩家偏移
+
+[BestClient Light]
+Ancient input others
+== Ancient 输入（其他玩家）
+
+[BestClient Light]
+Sub-Tick aiming
+== 子 Tick 瞄准
+
+[BestClient Light]
+Repredict on mid-tick hook direction change (may lag)
+== Tick 中途钩索转向时重新预测（可能卡顿）
+
+[BestClient Light]
+Auto margin
+== 自动边距
+
+[BestClient Light]
+Snap Tap
+== Snap Tap
+
+[BestClient Light]
+Off
+== 关闭
+
+[BestClient Light]
+Delay
+== 延迟
+
+[BestClient Light]
+Gores mode
+== Gores 模式
+
+[BestClient Light]
+Enable gores mode
+== 启用 Gores 模式
+
+[BestClient Light]
+Disable if you have shotgun, grenade or laser
+== 持有霰弹枪、榴弹或激光时关闭
+
+[BestClient Light]
+Optimizer
+== 优化器
+
+[BestClient Light]
+Enable optimizer
+== 启用优化器
+
+[BestClient Light]
+Disable all particles render
+== 关闭所有粒子渲染
+
+[BestClient Light]
+Disable map quads render
+== 关闭地图四边形渲染
+
+[BestClient Light]
+Disable high detail
+== 关闭高细节
+
+[BestClient Light]
+FPS fog (cull outside limit)
+== FPS 雾（裁掉范围外内容）
+
+[BestClient Light]
+FPS fog
+== FPS 雾
+
+[BestClient Light]
+Render FPS fog rectangle
+== 绘制 FPS 雾矩形
+
+[BestClient Light]
+Cull map tiles outside FPS fog
+== 裁掉 FPS 雾外的地图图块
+
+[BestClient Light]
+Radius
+== 半径
+
+[BestClient Light]
+Zoom %
+== 缩放 %
+
+[BestClient Light]
+Radius (tiles)
+== 半径（图块）
+
+[BestClient Light]
+Visible area (%)
+== 可见区域（%）
+
+[BestClient Light]
+Performance
+== 性能
+
+[BestClient Light]
+High DDNet Process Priority
+== 提高 DDNet 进程优先级
+
+[BestClient Light]
+Lower Discords Process Priority
+== 降低 Discord 进程优先级
+
+[BestClient Light]
+Gameplay QoL
+== 玩法便利
+
+[BestClient Light]
+Automatic update
+== 自动更新
+
+[BestClient Light]
+Cinematic camera
+== 电影镜头
+
+[BestClient Light]
+Strength
+== 强度
+
+[BestClient Light]
+Extend zoom (0.5 steps)
+== 扩展缩放（步进 0.5）
+
+[BestClient Light]
+Better spectate
+== 改进观战
+
+[BestClient Light]
+Replace your say /pause bind (default: Q) with +specpause (pause/spec radio)
+== 把 say /pause 按键（默认 Q）换成 +specpause（暂停/观战）
+
+[BestClient Light]
+Show delay
+== 显示延迟
+
+[BestClient Light]
+Notify when moved in spec
+== 观战中被移动时通知
+
+[BestClient Light]
+Notification text
+== 通知文本
+
+[BestClient Light]
+Lock team automatically after joining
+== 加入后自动锁定队伍
+
+[BestClient Light]
+Auto lock delay
+== 自动锁定延迟
+
+[BestClient Light]
+Confirm before quitting
+== 退出前确认
+
+[BestClient Light]
+Moving/ego tiles prediction
+== 移动/自我图块预测
+
+[BestClient Light]
+Fast Actions
+== 快速动作
+
+[BestClient Light]
+Enable Fast Actions
+== 启用快速动作
+
+[BestClient Light]
+Selected slot
+== 所选槽位
+
+[BestClient Light]
+Name:
+== 名称：
+
+[BestClient Light]
+Name (optional)
+== 名称（可选）
+
+[BestClient Light]
+Clear command
+== 清空命令
+
+[BestClient Light]
+In game: hold bind key, press 1..6, release key to execute
+== 游戏中：按住绑定键，按 1..6，松开后执行
+
+[BestClient Light]
+Fast Actions key
+== 快速动作按键
+
+[BestClient Light]
+Finish Prediction
+== 终点预测
+
+[BestClient Light]
+Enable finish prediction
+== 启用终点预测
+
+[BestClient Light]
+Show time
+== 显示时间
+
+[BestClient Light]
+Time left
+== 剩余时间
+
+[BestClient Light]
+Finish time
+== 完成时间
+
+[BestClient Light]
+Show milliseconds
+== 显示毫秒
+
+[BestClient Light]
+Show percentage
+== 显示百分比
+
+[BestClient Light]
+Show always
+== 始终显示
+
+[BestClient Light]
+Consider freeze walls
+== 计入冻结墙
+
+[BestClient Light]
+Edge Info
+== 边缘信息
+
+[BestClient Light]
+Show edge info
+== 显示边缘信息
+
+[BestClient Light]
+Show edge info about freeze
+== 显示冻结边缘信息
+
+[BestClient Light]
+Show edge info about jumps
+== 显示跳跃边缘信息
+
+[BestClient Light]
+Color when over freeze
+== 位于冻结上方时的颜色
+
+[BestClient Light]
+Color when over kill
+== 位于击杀上方时的颜色
+
+[BestClient Light]
+Color when falling safely
+== 安全下落时的颜色
+
+[BestClient Light]
+Chat QoL
+== 聊天便利
+
+[BestClient Light]
+Save unsent messages
+== 保存未发送的消息
+
+[BestClient Light]
+Silent typing
+== 静默输入
+
+[BestClient Light]
+Commands in other layout
+== 其他键盘布局下的命令
+
+[BestClient Light]
+Reply/copy message menu
+== 回复/复制消息菜单
+
+[BestClient Light]
+Notify about saves on map
+== 地图存档通知
+
+[BestClient Light]
+Twitch Chat
+== Twitch 聊天
+
+[BestClient Light]
+Nick
+== 昵称
+
+[BestClient Light]
+Stop
+== 停止
+
+[BestClient Light]
+Start
+== 开始
+
+[BestClient Light]
+Browser Utils
+== 浏览器工具
+
+[BestClient Light]
+Auto server list refresh
+== 自动刷新服务器列表
+
+[BestClient Light]
+Seconds
+== 秒
+
+[BestClient Light]
+Short EGO/KoG server name
+== 缩短 EGO/KoG 服务器名
+
+[BestClient Light]
+Show finished map on EGO/LEGIT-NET
+== 在 EGO/LEGIT-NET 上显示已完成地图
+
+[BestClient Light]
+Use BestClient MasterServer
+== 使用 BestClient 主服务器
+
+[BestClient Light]
+Rollback Demo
+== 回滚演示
+
+[BestClient Light]
+Enable rollback demo recording
+== 启用回滚演示录制
+
+[BestClient Light]
+Rollback length
+== 回滚长度
+
+[BestClient Light]
+Rollback bind
+== 回滚按键
+
+[BestClient Light]
+Focus Mode
+== 专注模式
+
+[BestClient Light]
+Enable Focus Mode
+== 启用专注模式
+
+[BestClient Light]
+Hide Player Names
+== 隐藏玩家名
+
+[BestClient Light]
+Hide Visual Effects
+== 隐藏视觉效果
+
+[BestClient Light]
+Hide HUD
+== 隐藏 HUD
+
+[BestClient Light]
+Hide Song Player
+== 隐藏播放器
+
+[BestClient Light]
+Hide Unnecessary UI
+== 隐藏多余界面
+
+[BestClient Light]
+Hide Chat
+== 隐藏聊天
+
+[BestClient Light]
+Hide Scoreboard
+== 隐藏记分板
+
+[BestClient Light]
+Auto reply when chat is hidden
+== 聊天隐藏时自动回复
+
+[BestClient Light]
+Focus mode bind
+== 专注模式按键
+
+[BestClient Light]
+Radius (tiles)
+== 半径（格）
+
+[BestClient Light]
+Client Indicator
+== 客户端标识
+
+[BestClient Light]
+Show indicator in name plates
+== 在名牌中显示标识
+
+[BestClient Light]
+Show above yourself
+== 在自己上方显示
+
+[BestClient Light]
+Name plate indicator size
+== 名牌标识大小
+
+[BestClient Light]
+Show indicator in scoreboard
+== 在记分板中显示标识
+
+[BestClient Light]
+Scoreboard indicator size
+== 记分板标识大小
+
+[BestClient Light]
+BestClient Light Links
+== BestClient Light 链接
+
+[BestClient Light]
+Telegram
+== Telegram
+
+[BestClient Light]
+Check update
+== 检查更新
+
+[BestClient Light]
+Config Files
+== 配置文件
+
+[BestClient Light]
+BestClient Light Settings
+== BestClient Light 设置
+
+[BestClient Light]
+BestClient Light Developers
+== BestClient Light 开发者
+
+[BestClient Light]
+Hide Settings Tabs
+== 隐藏设置标签
+
+[BestClient Light]
+Custom hooks
+== 自定义钩索
+
+[BestClient Light]
+Hook
+== 钩
+
+[BestClient Light]
+None
+== 无
+
+[BestClient Light]
+Whirlwind
+== 旋风
+
+[BestClient Light]
+Black hole
+== 黑洞
+
+[BestClient Light]
+Magic
+== 魔法
+
+[BestClient Light]
+Fire
+== 火焰
+
+[BestClient Light]
+Troll
+== 恶搞
+
+[BestClient Light]
+Lightning
+== 闪电
+
+[BestClient Light]
+Tentacle
+== 触手
+
+[BestClient Light]
+Style the hook
+== 钩索样式
+
+[BestClient Light]
+Style the tip
+== 钩尖样式
+
+[BestClient Light]
+Grow time
+== 生长时间
+
+[BestClient Light]
+Grab gust
+== 抓取气流
+
+[BestClient Light]
+Eye
+== 眼睛
+
+[BestClient Light]
+Wind lines
+== 风线
+
+[BestClient Light]
+Spin speed
+== 旋转速度
+
+[BestClient Light]
+Line thickness
+== 线条粗细
+
+[BestClient Light]
+Wind opacity
+== 风的不透明度
+
+[BestClient Light]
+Leaves
+== 树叶
+
+[BestClient Light]
+Dust
+== 尘埃
+
+[BestClient Light]
+Wind color
+== 风的颜色
+
+[BestClient Light]
+Disk
+== 圆盘
+
+[BestClient Light]
+Matter
+== 物质
+
+[BestClient Light]
+Spin
+== 旋转
+
+[BestClient Light]
+Disk color
+== 圆盘颜色
+
+[BestClient Light]
+Runes
+== 符文
+
+[BestClient Light]
+Sparkles
+== 闪光
+
+[BestClient Light]
+Spell color
+== 法术颜色
+
+[BestClient Light]
+Smoke
+== 烟雾
+
+[BestClient Light]
+Flames
+== 火焰
+
+[BestClient Light]
+Embers
+== 余烬
+
+[BestClient Light]
+Fire color
+== 火焰颜色
+
+[BestClient Light]
+Rays
+== 光线
+
+[BestClient Light]
+Flow
+== 流动
+
+[BestClient Light]
+Glitter
+== 闪粉
+
+[BestClient Light]
+Ribbon width
+== 丝带宽度
+
+[BestClient Light]
+Wall arcs
+== 贴墙弧线
+
+[BestClient Light]
+Jitter
+== 抖动
+
+[BestClient Light]
+Forks
+== 分叉
+
+[BestClient Light]
+Sparks
+== 火花
+
+[BestClient Light]
+Lightning color
+== 闪电颜色
+
+[BestClient Light]
+Suckers
+== 吸盘
+
+[BestClient Light]
+Writhing
+== 扭动
+
+[BestClient Light]
+Thickness
+== 粗细
+
+[BestClient Light]
+Slime
+== 粘液
+
+[BestClient Light]
+Flesh color
+== 肉色
+
+[BestClient Light]
+Hook effects
+== 钩索效果
+
+[BestClient Light]
+Air jump ring
+== 二段跳光环
+
+[BestClient Light]
+Disable jump particles
+== 关闭跳跃粒子
+
+[BestClient Light]
+Hammer slash
+== 锤子挥砍
+
+[BestClient Light]
+Disable hammer particles
+== 关闭锤子粒子
+
+[BestClient Light]
+Hook lasso
+== 钩索套索
+
+[BestClient Light]
+Hook box
+== 钩索方框
+
+[BestClient Light]
+Hook hold
+== 钩索蓄力
+
+[BestClient Light]
+Hold aura
+== 蓄力光环
+
+[BestClient Light]
+Hold burst
+== 蓄力爆发
+
+[BestClient Light]
+Energy motes
+== 能量粒子
+
+[BestClient Light]
+Weather
+== 天气
+
+[BestClient Light]
+Snow
+== 雪
+
+[BestClient Light]
+Rain
+== 雨
+
+[BestClient Light]
+Fireflies
+== 萤火虫
+
+[BestClient Light]
+Amount
+== 数量
+
+[BestClient Light]
+Dust color
+== 尘埃颜色
+
+[BestClient Light]
+Rain color
+== 雨的颜色
+
+[BestClient Light]
+Firefly color
+== 萤火虫颜色
+
+[BestClient Light]
+Dots
+== 圆点
+
+[BestClient Light]
+Snowflakes
+== 雪花
+
+[BestClient Light]
+Snow color
+== 雪的颜色
+
+[BestClient Light]
+Freeze lifesteal
+== 冻结吸血
+
+[BestClient Light]
+Shield
+== 护盾
+
+[BestClient Light]
+Reach
+== 范围
+
+[BestClient Light]
+Frost
+== 冰霜
+
+[BestClient Light]
+Custom hook color
+== 自定义钩索颜色
+
+[BestClient Light]
+Cold color
+== 冷色
+
+[BestClient Light]
+Freeze lightning
+== 冻结闪电
+
+[BestClient Light]
+Impact
+== 冲击
+
+[BestClient Light]
+Branches
+== 分支
+
+[BestClient Light]
+Shake
+== 震动
+
+[BestClient Light]
+Strike me
+== 劈中自己
+
+[BestClient Light]
+Join a server to preview the lightning
+== 进入服务器以预览闪电
+
+[BestClient Light]
+Enabled
+== 已启用
+
+[BestClient Light]
+Scale
+== 缩放
+
+[BestClient Light]
+Reset scale
+== 重置缩放
+
+[BestClient Light]
+Reset position
+== 重置位置
+
+[BestClient Light]
+Reset all
+== 全部重置
+
+[BestClient Light]
+disabled
+== 已关闭
+
+[BestClient Light]
+preview
+== 预览
+
+[BestClient Light]
+Reset All
+== 全部重置
+
+[BestClient Light]
+Disabled.
+== 已关闭。
+
+[BestClient Light]
+Failed to load PNG.
+== PNG 加载失败。
+
+[BestClient Light]
+Failed to upload PNG.
+== PNG 上传失败。
+
+[BestClient Light]
+Loaded image.
+== 图片已加载。
+
+[BestClient Light]
+Failed to read file.
+== 读取文件失败。
+
+[BestClient Light]
+Failed to upload image.
+== 图片上传失败。
+
+[BestClient Light]
+Failed to decode image.
+== 图片解码失败。
+
+[BestClient Light]
+Loaded animated image.
+== 动态图片已加载。
+
+[BestClient Light]
+Video backgrounds are unavailable in this build.
+== 此版本不支持视频背景。
+
+[BestClient Light]
+Failed to open video.
+== 打开视频失败。
+
+[BestClient Light]
+Failed to read video info.
+== 读取视频信息失败。
+
+[BestClient Light]
+No video stream found.
+== 未找到视频流。
+
+[BestClient Light]
+Unsupported video codec.
+== 不支持的视频编码。
+
+[BestClient Light]
+Failed to initialize video decoder.
+== 初始化视频解码器失败。
+
+[BestClient Light]
+Invalid video dimensions.
+== 视频尺寸无效。
+
+[BestClient Light]
+Failed to allocate video frames.
+== 分配视频帧失败。
+
+[BestClient Light]
+Failed to allocate RGBA frame.
+== 分配 RGBA 帧失败。
+
+[BestClient Light]
+Failed to initialize video scaler.
+== 初始化视频缩放器失败。
+
+[BestClient Light]
+Failed to decode first video frame.
+== 解码第一帧失败。
+
+[BestClient Light]
+Loaded video.
+== 视频已加载。
+
+[BestClient Light]
+No media selected.
+== 未选择媒体。
+
+[BestClient Light]
+Failed while decoding video.
+== 解码视频时失败。
+
+[BestClient Light]
+Type to search settings
+== 输入以搜索设置
+
+[BestClient Light]
+Element
+== 元素
