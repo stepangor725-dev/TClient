@@ -641,7 +641,7 @@ void CMenus::RenderSettingsBestClientLightVisuals(CUIRect MainView)
 	const float RealHitboxColorHeight = g_Config.m_BclShowRealHitbox ? RealHitboxColorLineSize + RealHitboxColorLineSpacing : 0.0f;
 	const float VisualsQoLBlockHeight =
 		LineSize + MarginSmall +
-		17.0f * LineSize +
+		28.0f * LineSize +
 		RealHitboxColorHeight +
 		3.0f * LineSize;
 	CUIRect VisualsQoLBlock;
@@ -666,6 +666,24 @@ void CMenus::RenderSettingsBestClientLightVisuals(CUIRect MainView)
 	DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_TcAvoidPing, BcLocalize("Avoid: account for ping"), &g_Config.m_TcAvoidPing, &VisualsQoLBlock, LineSize);
 	VisualsQoLBlock.HSplitTop(LineSize, &Button, &VisualsQoLBlock);
 	Ui()->DoScrollbarOption(&g_Config.m_TcAvoidTicks, &g_Config.m_TcAvoidTicks, &Button, BcLocalize("Avoid: ticks ahead"), 2, 40);
+	DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_TcAvoidReverse, BcLocalize("Avoid: may turn back"), &g_Config.m_TcAvoidReverse, &VisualsQoLBlock, LineSize);
+	DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_TcAvoidRelease, BcLocalize("Avoid: may release your hook"), &g_Config.m_TcAvoidRelease, &VisualsQoLBlock, LineSize);
+	DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_TcAvoidDeath, BcLocalize("Avoid: death tiles"), &g_Config.m_TcAvoidDeath, &VisualsQoLBlock, LineSize);
+	DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_TcAvoidHud, BcLocalize("Avoid: label on top"), &g_Config.m_TcAvoidHud, &VisualsQoLBlock, LineSize);
+	VisualsQoLBlock.HSplitTop(LineSize, &Button, &VisualsQoLBlock);
+	Ui()->DoScrollbarOption(&g_Config.m_TcAvoidReact, &g_Config.m_TcAvoidReact, &Button, BcLocalize("Avoid: react distance"), 1, 40);
+	VisualsQoLBlock.HSplitTop(LineSize, &Button, &VisualsQoLBlock);
+	Ui()->DoScrollbarOption(&g_Config.m_TcAvoidFov, &g_Config.m_TcAvoidFov, &Button, BcLocalize("Avoid: hook FOV"), 10, 360);
+	VisualsQoLBlock.HSplitTop(LineSize, &Button, &VisualsQoLBlock);
+	Ui()->DoScrollbarOption(&g_Config.m_TcAvoidHookReact, &g_Config.m_TcAvoidHookReact, &Button, BcLocalize("Avoid: hook when under"), 1, 40);
+	VisualsQoLBlock.HSplitTop(LineSize, &Button, &VisualsQoLBlock);
+	Ui()->DoScrollbarOption(&g_Config.m_TcAvoidHookDelay, &g_Config.m_TcAvoidHookDelay, &Button, BcLocalize("Avoid: hook pause"), 0, 50);
+	VisualsQoLBlock.HSplitTop(LineSize, &Button, &VisualsQoLBlock);
+	Ui()->DoScrollbarOption(&g_Config.m_TcAvoidHookHold, &g_Config.m_TcAvoidHookHold, &Button, BcLocalize("Avoid: hook max hold"), 2, 100);
+	VisualsQoLBlock.HSplitTop(LineSize, &Button, &VisualsQoLBlock);
+	Ui()->DoScrollbarOption(&g_Config.m_TcAvoidRays, &g_Config.m_TcAvoidRays, &Button, BcLocalize("Avoid: hook rays"), 8, 64);
+	VisualsQoLBlock.HSplitTop(LineSize, &Button, &VisualsQoLBlock);
+	Ui()->DoScrollbarOption(&g_Config.m_TcAvoidGain, &g_Config.m_TcAvoidGain, &Button, BcLocalize("Avoid: min gain"), 1, 10);
 
 	VisualsQoLBlock.HSplitTop(LineSize, &Button, &VisualsQoLBlock);
 	BcMenuBadges::DrawNew(Graphics(), Ui(), TextRender(), &Button, MarginSmall);

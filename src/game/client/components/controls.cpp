@@ -198,14 +198,16 @@ static bool IsBadTile(const CCollision *pCollision, vec2 Pos)
 	const int Index = pCollision->GetPureMapIndex(Pos);
 	for(const int Tile : {pCollision->GetTileIndex(Index), pCollision->GetFrontTileIndex(Index)})
 	{
-		if(Tile == TILE_FREEZE || Tile == TILE_DFREEZE || Tile == TILE_LFREEZE || Tile == TILE_DEATH)
+		if(Tile == TILE_FREEZE || Tile == TILE_DFREEZE || Tile == TILE_LFREEZE)
+			return true;
+		if(Tile == TILE_DEATH && g_Config.m_TcAvoidDeath)
 			return true;
 	}
 	return false;
 }
 
 // number of ticks the tee stays out of bad tiles while holding Input
-int CControls::SafeTicks(CWorldCore &World, const CNetObj_PlayerInput &Input, int Ticks) const
+int CControls::SafeTicks(CWorldCore &World, const CNetObj_PlayerInput &Input, int Ticks, bool *pHooked) const
 {
 	// other tees are not simulated
 	CCharacterCore Core = GameClient()->m_PredictedChar;
@@ -218,6 +220,8 @@ int CControls::SafeTicks(CWorldCore &World, const CNetObj_PlayerInput &Input, in
 		Core.Tick(true);
 		Core.Move();
 		Core.Quantize();
+		if(pHooked && Core.m_HookState == HOOK_GRABBED)
+			*pHooked = true;
 
 		const int Steps = (int)(distance(Previous, Core.m_Pos) / 8.0f) + 1;
 		for(int Step = 1; Step <= Steps; Step++)
@@ -230,24 +234,48 @@ int CControls::SafeTicks(CWorldCore &World, const CNetObj_PlayerInput &Input, in
 }
 
 // replaces direction, jump and hook if the current ones lead into a bad tile
-bool CControls::Avoid(CNetObj_PlayerInput &Input) const
+bool CControls::Avoid(CNetObj_PlayerInput &Input)
 {
-	if(!GameClient()->m_Snap.m_pLocalCharacter || GameClient()->m_Snap.m_SpecInfo.m_Active)
+	SAvoidHook &State = m_aAvoidHook[g_Config.m_ClDummy];
+	if(!GameClient()->m_Snap.m_pLocalCharacter || GameClient()->m_Snap.m_SpecInfo.m_Active ||
+		GameClient()->m_PredictedChar.m_IsInFreeze || IsBadTile(Collision(), GameClient()->m_PredictedChar.m_Pos))
+	{
+		State.m_Holding = false;
 		return false;
-	if(GameClient()->m_PredictedChar.m_IsInFreeze || IsBadTile(Collision(), GameClient()->m_PredictedChar.m_Pos))
-		return false;
+	}
 
-	int Ticks = g_Config.m_TcAvoidTicks;
+	const int Now = Client()->PredGameTick(g_Config.m_ClDummy);
+	// the tick counter starts over on a new server
+	if(Now < State.m_ThrowTick || Now < State.m_ReleaseTick)
+		State = SAvoidHook();
+
+	const auto &&Release = [&]() {
+		if(State.m_Holding)
+			State.m_ReleaseTick = Now;
+		State.m_Holding = false;
+	};
+
+	const CNetObj_PlayerInput Wanted = Input;
+	if(Wanted.m_Hook || !g_Config.m_TcAvoidHook || Now - State.m_ThrowTick >= g_Config.m_TcAvoidHookHold)
+		Release();
+	const bool Holding = State.m_Holding;
+
 	// look further on a high ping: half the ping, in 20 ms ticks
+	int Ping = 0;
 	if(g_Config.m_TcAvoidPing && GameClient()->m_Snap.m_pLocalInfo)
-		Ticks += std::clamp(GameClient()->m_Snap.m_pLocalInfo->m_Latency / 40, 0, 15);
+		Ping = std::clamp(GameClient()->m_Snap.m_pLocalInfo->m_Latency / 40, 0, 15);
+	const int Ticks = g_Config.m_TcAvoidTicks + Ping;
 
 	CWorldCore World;
 	World.m_vSwitchers = GameClient()->m_PredictedWorld.m_Core.m_vSwitchers;
 
-	int Best = SafeTicks(World, Input, Ticks);
-	if(Best >= Ticks)
+	// stay out of the way until the freeze is close, an own hook is kept until the way is clear
+	const int Start = SafeTicks(World, Wanted, Ticks);
+	if(Start >= (Holding ? Ticks : std::min(Ticks, g_Config.m_TcAvoidReact + Ping)))
+	{
+		Release();
 		return false;
+	}
 
 	// candidates ordered by how much they differ from what the player presses,
 	// so stopping comes before turning back
@@ -256,70 +284,96 @@ bool CControls::Avoid(CNetObj_PlayerInput &Input) const
 		int m_Cost;
 		CNetObj_PlayerInput m_Input;
 	};
-	const CNetObj_PlayerInput Wanted = Input;
-	std::array<SCandidate, 12> aCandidates;
+	std::array<SCandidate, 18> aCandidates;
 	int Num = 0;
 	for(int Direction = -1; Direction <= 1; Direction++)
 	{
 		if(!g_Config.m_TcAvoidMove && Direction != Wanted.m_Direction)
 			continue;
+		if(!g_Config.m_TcAvoidReverse && Wanted.m_Direction != 0 && Direction == -Wanted.m_Direction)
+			continue;
 		for(int Jump = 0; Jump <= 1; Jump++)
 		{
 			if(!g_Config.m_TcAvoidJump && Jump != (Wanted.m_Jump ? 1 : 0))
 				continue;
-			// releasing the hook counts as a hook action
-			for(int Hook = 0; Hook <= (Wanted.m_Hook ? 1 : 0); Hook++)
+			for(int Hook = 0; Hook <= 1; Hook++)
 			{
-				if(!g_Config.m_TcAvoidHook && Hook != (Wanted.m_Hook ? 1 : 0))
+				// without an own hook out, only the player's hook can be kept or released
+				if(!Holding && Hook != (Wanted.m_Hook ? 1 : 0) && !(Hook == 0 && g_Config.m_TcAvoidRelease))
 					continue;
 				SCandidate &Candidate = aCandidates[Num++];
 				Candidate.m_Input = Wanted;
 				Candidate.m_Input.m_Direction = Direction;
 				Candidate.m_Input.m_Jump = Jump;
 				Candidate.m_Input.m_Hook = Hook;
-				Candidate.m_Cost = 2 * absolute(Direction - Wanted.m_Direction) + 3 * (Jump != Wanted.m_Jump) + 3 * (Hook != Wanted.m_Hook);
+				if(Holding && Hook)
+				{
+					Candidate.m_Input.m_TargetX = State.m_TargetX;
+					Candidate.m_Input.m_TargetY = State.m_TargetY;
+				}
+				const int HookCost = Holding ? (Hook ? 0 : 1) : 3 * (Hook != (Wanted.m_Hook ? 1 : 0));
+				Candidate.m_Cost = 2 * absolute(Direction - Wanted.m_Direction) + 3 * (Jump != (Wanted.m_Jump ? 1 : 0)) + HookCost;
 			}
 		}
 	}
 	std::sort(aCandidates.begin(), aCandidates.begin() + Num, [](const SCandidate &Left, const SCandidate &Right) { return Left.m_Cost < Right.m_Cost; });
 
+	int Best = Start;
 	bool Changed = false;
-	for(int i = 0; i < Num; i++)
+	CNetObj_PlayerInput Chosen = Wanted;
+	for(int i = 0; i < Num && Best < Ticks; i++)
 	{
 		const int Safe = SafeTicks(World, aCandidates[i].m_Input, Ticks);
-		if(Safe > Best)
+		// a tiny delay of the freeze is not worth taking the controls
+		if(Safe > Best && (Safe >= Ticks || Safe - Start >= g_Config.m_TcAvoidGain))
 		{
 			Best = Safe;
-			Input = aCandidates[i].m_Input;
+			Chosen = aCandidates[i].m_Input;
 			Changed = true;
-			if(Best >= Ticks)
-				return true;
 		}
 	}
 
-	// no safe way with the keys alone: throw a new hook
-	if(g_Config.m_TcAvoidHook && !Wanted.m_Hook)
+	// new hook: only when the keys can't help, only inside the fov and only if it saves completely
+	if(g_Config.m_TcAvoidHook && !Wanted.m_Hook && !Holding && !(Wanted.m_Fire & 1) &&
+		Best < std::min(Ticks, g_Config.m_TcAvoidHookReact + Ping) &&
+		Now - State.m_ReleaseTick >= g_Config.m_TcAvoidHookDelay &&
+		GameClient()->m_PredictedChar.m_HookState == HOOK_IDLE)
 	{
-		constexpr int ANGLES = 16;
-		for(int i = 0; i < ANGLES; i++)
+		const float Aim = std::atan2((float)Wanted.m_TargetY, (float)Wanted.m_TargetX);
+		const float Step = 2.0f * pi / g_Config.m_TcAvoidRays;
+		const float HalfFov = g_Config.m_TcAvoidFov * pi / 360.0f;
+		// 0, +1, -1, +2, ... so the hook closest to the player's aim wins
+		for(int i = 0; i < g_Config.m_TcAvoidRays; i++)
 		{
-			const vec2 Target = direction(2.0f * pi * i / ANGLES) * 256.0f;
-			CNetObj_PlayerInput Candidate = Changed ? Input : Wanted;
-			Candidate.m_Hook = 1;
-			Candidate.m_TargetX = (int)Target.x;
-			Candidate.m_TargetY = (int)Target.y;
-
-			const int Safe = SafeTicks(World, Candidate, Ticks);
-			if(Safe > Best)
+			const float Offset = ((i + 1) / 2) * Step;
+			if(Offset > HalfFov + 0.001f)
+				break;
+			const vec2 Target = direction(Aim + (i % 2 ? Offset : -Offset)) * 256.0f;
+			for(int Base = 0; Base < (Changed ? 2 : 1); Base++)
 			{
-				Best = Safe;
-				Input = Candidate;
-				Changed = true;
-				if(Best >= Ticks)
-					break;
+				CNetObj_PlayerInput Candidate = Base == 0 ? Chosen : Wanted;
+				Candidate.m_Hook = 1;
+				Candidate.m_TargetX = (int)Target.x;
+				Candidate.m_TargetY = (int)Target.y;
+
+				bool Hooked = false;
+				if(SafeTicks(World, Candidate, Ticks, &Hooked) >= Ticks && Hooked)
+				{
+					State.m_Holding = true;
+					State.m_TargetX = Candidate.m_TargetX;
+					State.m_TargetY = Candidate.m_TargetY;
+					State.m_ThrowTick = Now;
+					Input = Candidate;
+					return true;
+				}
 			}
 		}
 	}
+
+	if(Holding && !(Changed && Chosen.m_Hook))
+		Release();
+	if(Changed)
+		Input = Chosen;
 	return Changed;
 }
 
@@ -521,6 +575,8 @@ int CControls::SnapInput(int *pData)
 	// also send the first input after avoid lets go
 	Send = Send || Avoiding || m_aAvoiding[g_Config.m_ClDummy];
 	m_aAvoiding[g_Config.m_ClDummy] = Avoiding;
+	if(!g_Config.m_TcAvoid)
+		m_aAvoidHook[g_Config.m_ClDummy].m_Holding = false;
 
 	// copy and return size
 	m_aLastData[g_Config.m_ClDummy] = m_aInputData[g_Config.m_ClDummy];

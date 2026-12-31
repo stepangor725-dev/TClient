@@ -2470,6 +2470,15 @@ void CHud::OnRender()
 		}
 		// bestclient-light
 
+		if(g_Config.m_TcAvoidHud)
+		{
+			const char *pText = g_Config.m_TcAvoid ? "BestClient Light mod | Avoid ON" : "BestClient Light mod | Avoid OFF";
+			const float FontSize = 6.0f;
+			TextRender()->TextColor(g_Config.m_TcAvoid ? ColorRGBA(0.4f, 1.0f, 0.4f, 1.0f) : ColorRGBA(1.0f, 1.0f, 1.0f, 0.6f));
+			TextRender()->Text((m_Width - TextRender()->TextWidth(FontSize, pText)) / 2.0f, 16.0f, FontSize, pText);
+			TextRender()->TextColor(TextRender()->DefaultTextColor());
+		}
+
 		if(GameClient()->m_Snap.m_pLocalCharacter && !GameClient()->m_Snap.m_SpecInfo.m_Active && !(GameClient()->m_Snap.m_pGameInfoObj->m_GameStateFlags & GAMESTATEFLAG_GAMEOVER))
 		{
 			if(g_Config.m_ClShowhudHealthAmmo)

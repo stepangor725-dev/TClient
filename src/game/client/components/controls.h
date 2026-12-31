@@ -58,8 +58,18 @@ public:
 	int SnapInput(int *pData);
 
 	// avoid
-	int SafeTicks(class CWorldCore &World, const CNetObj_PlayerInput &Input, int Ticks) const;
-	bool Avoid(CNetObj_PlayerInput &Input) const;
+	// hook thrown by avoid itself
+	struct SAvoidHook
+	{
+		bool m_Holding = false;
+		int m_TargetX = 0;
+		int m_TargetY = 0;
+		int m_ThrowTick = 0;
+		int m_ReleaseTick = 0;
+	};
+	int SafeTicks(class CWorldCore &World, const CNetObj_PlayerInput &Input, int Ticks, bool *pHooked = nullptr) const;
+	bool Avoid(CNetObj_PlayerInput &Input);
+	SAvoidHook m_aAvoidHook[NUM_DUMMIES];
 	bool m_aAvoiding[NUM_DUMMIES] = {};
 	bool m_AvoidWasOn = false;
 	void ClampMousePos();
