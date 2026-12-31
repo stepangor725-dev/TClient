@@ -193,26 +193,46 @@ void CControls::OnMessage(int Msg, void *pRawMsg)
 	}
 }
 
-static bool IsBadTile(const CCollision *pCollision, vec2 Pos)
+// corners of the freeze box and of the death box around a position, as map indices
+using CAvoidArea = std::array<int, 4>;
+
+static CAvoidArea AreaAt(const CCollision *pCollision, vec2 Pos)
 {
-	const int Index = pCollision->GetPureMapIndex(Pos);
-	for(const int Tile : {pCollision->GetTileIndex(Index), pCollision->GetFrontTileIndex(Index)})
+	const float Freeze = g_Config.m_TcAvoidMargin;
+	// the server tests death at a third of the hitbox
+	const float Death = CCharacterCore::PhysicalSize() / 3.0f + Freeze;
+	return {
+		pCollision->GetPureMapIndex(Pos - vec2(Freeze, Freeze)),
+		pCollision->GetPureMapIndex(Pos + vec2(Freeze, Freeze)),
+		pCollision->GetPureMapIndex(Pos - vec2(Death, Death)),
+		pCollision->GetPureMapIndex(Pos + vec2(Death, Death))};
+}
+
+static bool IsBadArea(const CCollision *pCollision, const CAvoidArea &Area)
+{
+	const int Width = pCollision->GetWidth();
+	for(int Box = 0; Box < (g_Config.m_TcAvoidDeath ? 2 : 1); Box++)
 	{
-		if(Tile == TILE_FREEZE || Tile == TILE_DFREEZE || Tile == TILE_LFREEZE)
-			return true;
-		if(Tile == TILE_DEATH && g_Config.m_TcAvoidDeath)
-			return true;
+		const int First = Area[Box * 2];
+		const int Last = Area[Box * 2 + 1];
+		const int Across = Last % Width - First % Width;
+		for(const int Index : {First, Last, First + Across, Last - Across})
+		{
+			for(const int Tile : {pCollision->GetTileIndex(Index), pCollision->GetFrontTileIndex(Index)})
+			{
+				if(Box == 0 ? (Tile == TILE_FREEZE || Tile == TILE_DFREEZE || Tile == TILE_LFREEZE) : Tile == TILE_DEATH)
+					return true;
+			}
+		}
 	}
 	return false;
 }
 
-// number of ticks the tee stays out of bad tiles while holding Input
-int CControls::SafeTicks(CWorldCore &World, const CNetObj_PlayerInput &Input, int Ticks, bool *pHooked) const
+// runs Core with Input held, returns the number of ticks it stays out of bad tiles
+int CControls::RunTicks(CCharacterCore &Core, const CNetObj_PlayerInput &Input, int Ticks, bool *pHooked) const
 {
-	// other tees are not simulated
-	CCharacterCore Core = GameClient()->m_PredictedChar;
-	Core.SetCoreWorld(&World, Collision(), &GameClient()->m_Teams);
-
+	// tiles are only looked up again when the tee reaches new ones
+	CAvoidArea Checked = {-1, -1, -1, -1};
 	for(int Tick = 0; Tick < Ticks; Tick++)
 	{
 		const vec2 Previous = Core.m_Pos;
@@ -223,14 +243,29 @@ int CControls::SafeTicks(CWorldCore &World, const CNetObj_PlayerInput &Input, in
 		if(pHooked && Core.m_HookState == HOOK_GRABBED)
 			*pHooked = true;
 
-		const int Steps = (int)(distance(Previous, Core.m_Pos) / 8.0f) + 1;
+		const int Steps = (int)(distance(Previous, Core.m_Pos) / 4.0f) + 1;
 		for(int Step = 1; Step <= Steps; Step++)
 		{
-			if(IsBadTile(Collision(), mix(Previous, Core.m_Pos, Step / (float)Steps)))
+			const CAvoidArea Area = AreaAt(Collision(), mix(Previous, Core.m_Pos, Step / (float)Steps));
+			if(Area == Checked)
+				continue;
+			if(IsBadArea(Collision(), Area))
 				return Tick;
+			Checked = Area;
 		}
 	}
 	return Ticks;
+}
+
+// copy of the own tee for simulating
+CCharacterCore CControls::SimCore(CWorldCore &World) const
+{
+	CCharacterCore Core = GameClient()->m_PredictedChar;
+	Core.SetCoreWorld(&World, Collision(), &GameClient()->m_Teams);
+	// other tees are not simulated, so skip the loops over them
+	Core.m_Tuning.m_PlayerCollision = 0;
+	Core.m_Tuning.m_PlayerHooking = 0;
+	return Core;
 }
 
 // replaces direction, jump and hook if the current ones lead into a bad tile
@@ -238,7 +273,7 @@ bool CControls::Avoid(CNetObj_PlayerInput &Input)
 {
 	SAvoidHook &State = m_aAvoidHook[g_Config.m_ClDummy];
 	if(!GameClient()->m_Snap.m_pLocalCharacter || GameClient()->m_Snap.m_SpecInfo.m_Active ||
-		GameClient()->m_PredictedChar.m_IsInFreeze || IsBadTile(Collision(), GameClient()->m_PredictedChar.m_Pos))
+		GameClient()->m_PredictedChar.m_IsInFreeze || IsBadArea(Collision(), AreaAt(Collision(), GameClient()->m_PredictedChar.m_Pos)))
 	{
 		State.m_Holding = false;
 		return false;
@@ -269,13 +304,11 @@ bool CControls::Avoid(CNetObj_PlayerInput &Input)
 	CWorldCore World;
 	World.m_vSwitchers = GameClient()->m_PredictedWorld.m_Core.m_vSwitchers;
 
-	// stay out of the way until the freeze is close, an own hook is kept until the way is clear
-	const int Start = SafeTicks(World, Wanted, Ticks);
-	if(Start >= (Holding ? Ticks : std::min(Ticks, g_Config.m_TcAvoidReact + Ping)))
-	{
-		Release();
-		return false;
-	}
+	const CCharacterCore Own = SimCore(World);
+	const auto &&SafeTicks = [&](const CNetObj_PlayerInput &Test, bool *pHooked = nullptr) {
+		CCharacterCore Core = Own;
+		return RunTicks(Core, Test, Ticks, pHooked);
+	};
 
 	// candidates ordered by how much they differ from what the player presses,
 	// so stopping comes before turning back
@@ -311,19 +344,62 @@ bool CControls::Avoid(CNetObj_PlayerInput &Input)
 					Candidate.m_Input.m_TargetX = State.m_TargetX;
 					Candidate.m_Input.m_TargetY = State.m_TargetY;
 				}
-				const int HookCost = Holding ? (Hook ? 0 : 1) : 3 * (Hook != (Wanted.m_Hook ? 1 : 0));
-				Candidate.m_Cost = 2 * absolute(Direction - Wanted.m_Direction) + 3 * (Jump != (Wanted.m_Jump ? 1 : 0)) + HookCost;
+				const int HookCost = Holding ? (Hook ? 0 : 1) : 2 * (Hook != (Wanted.m_Hook ? 1 : 0));
+				// turning back throws the tee aside, so it comes last
+				const int TurnCost = Wanted.m_Direction != 0 && Direction == -Wanted.m_Direction ? 2 : 0;
+				Candidate.m_Cost = 2 * absolute(Direction - Wanted.m_Direction) + 4 * (Jump != (Wanted.m_Jump ? 1 : 0)) + HookCost + TurnCost;
 			}
 		}
 	}
 	std::sort(aCandidates.begin(), aCandidates.begin() + Num, [](const SCandidate &Left, const SCandidate &Right) { return Left.m_Cost < Right.m_Cost; });
+
+	// precise: hold Input for a few ticks and see if anything can still save after that
+	const bool Precise = g_Config.m_TcAvoidPrecise && !Holding;
+	const int Delay = std::min(Ticks, g_Config.m_TcAvoidReact);
+	const auto &&Score = [&](const CNetObj_PlayerInput &Test) {
+		if(!Precise)
+			return SafeTicks(Test);
+		CCharacterCore Core = Own;
+		const int First = RunTicks(Core, Test, Delay, nullptr);
+		if(First < Delay)
+			return First;
+		int Longest = 0;
+		// carry on with Test, then the way out that worked last time, then the rest
+		for(int i = -2; i < Num; i++)
+		{
+			const int Way = i == -2 ? -1 : (i == -1 ? State.m_LastWay : i);
+			if(i >= -1 && (Way < 0 || Way >= Num || (i >= 0 && Way == State.m_LastWay)))
+				continue;
+			const CNetObj_PlayerInput &Next = Way < 0 ? Test : aCandidates[Way].m_Input;
+			if(Way >= 0 && Next.m_Direction == Test.m_Direction && Next.m_Jump == Test.m_Jump && Next.m_Hook == Test.m_Hook)
+				continue;
+			CCharacterCore Rest = Core;
+			const int Safe = RunTicks(Rest, Next, Ticks, nullptr);
+			if(Safe >= Ticks)
+			{
+				if(Way >= 0)
+					State.m_LastWay = Way;
+				return Ticks;
+			}
+			Longest = std::max(Longest, Safe);
+		}
+		return std::min(Ticks - 1, Delay + Longest);
+	};
+
+	// stay out of the way while possible, an own hook is kept until the way is clear
+	const int Start = Score(Wanted);
+	if(Start >= (Holding || Precise ? Ticks : Delay))
+	{
+		Release();
+		return false;
+	}
 
 	int Best = Start;
 	bool Changed = false;
 	CNetObj_PlayerInput Chosen = Wanted;
 	for(int i = 0; i < Num && Best < Ticks; i++)
 	{
-		const int Safe = SafeTicks(World, aCandidates[i].m_Input, Ticks);
+		const int Safe = Score(aCandidates[i].m_Input);
 		// a tiny delay of the freeze is not worth taking the controls
 		if(Safe > Best && (Safe >= Ticks || Safe - Start >= g_Config.m_TcAvoidGain))
 		{
@@ -335,7 +411,7 @@ bool CControls::Avoid(CNetObj_PlayerInput &Input)
 
 	// new hook: only when the keys can't help, only inside the fov and only if it saves completely
 	if(g_Config.m_TcAvoidHook && !Wanted.m_Hook && !Holding && !(Wanted.m_Fire & 1) &&
-		Best < std::min(Ticks, g_Config.m_TcAvoidHookReact + Ping) &&
+		Best < std::min(Ticks, g_Config.m_TcAvoidHookReact) &&
 		Now - State.m_ReleaseTick >= g_Config.m_TcAvoidHookDelay &&
 		GameClient()->m_PredictedChar.m_HookState == HOOK_IDLE)
 	{
@@ -357,7 +433,7 @@ bool CControls::Avoid(CNetObj_PlayerInput &Input)
 				Candidate.m_TargetY = (int)Target.y;
 
 				bool Hooked = false;
-				if(SafeTicks(World, Candidate, Ticks, &Hooked) >= Ticks && Hooked)
+				if(SafeTicks(Candidate, &Hooked) >= Ticks && Hooked)
 				{
 					State.m_Holding = true;
 					State.m_TargetX = Candidate.m_TargetX;

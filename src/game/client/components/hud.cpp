@@ -2472,10 +2472,14 @@ void CHud::OnRender()
 
 		if(g_Config.m_TcAvoidHud)
 		{
-			const char *pText = g_Config.m_TcAvoid ? "BestClient Light mod | Avoid ON" : "BestClient Light mod | Avoid OFF";
-			const float FontSize = 6.0f;
-			TextRender()->TextColor(g_Config.m_TcAvoid ? ColorRGBA(0.4f, 1.0f, 0.4f, 1.0f) : ColorRGBA(1.0f, 1.0f, 1.0f, 0.6f));
-			TextRender()->Text((m_Width - TextRender()->TextWidth(FontSize, pText)) / 2.0f, 16.0f, FontSize, pText);
+			char aText[96];
+			str_format(aText, sizeof(aText), "%s %s", g_Config.m_TcAvoidHudText, g_Config.m_TcAvoid ? "ON" : "OFF");
+			const float FontSize = g_Config.m_TcAvoidHudSize;
+			const float Width = TextRender()->TextWidth(FontSize, aText);
+			ColorRGBA Color = color_cast<ColorRGBA>(ColorHSLA(g_Config.m_TcAvoidHudColor));
+			Color.a = g_Config.m_TcAvoid ? 1.0f : 0.5f;
+			TextRender()->TextColor(Color);
+			TextRender()->Text((m_Width - Width) * g_Config.m_TcAvoidHudX / 100.0f, (m_Height - FontSize) * g_Config.m_TcAvoidHudY / 100.0f, FontSize, aText);
 			TextRender()->TextColor(TextRender()->DefaultTextColor());
 		}
 

@@ -641,7 +641,7 @@ void CMenus::RenderSettingsBestClientLightVisuals(CUIRect MainView)
 	const float RealHitboxColorHeight = g_Config.m_BclShowRealHitbox ? RealHitboxColorLineSize + RealHitboxColorLineSpacing : 0.0f;
 	const float VisualsQoLBlockHeight =
 		LineSize + MarginSmall +
-		28.0f * LineSize +
+		33.0f * LineSize + RealHitboxColorLineSize + RealHitboxColorLineSpacing +
 		RealHitboxColorHeight +
 		3.0f * LineSize;
 	CUIRect VisualsQoLBlock;
@@ -684,6 +684,17 @@ void CMenus::RenderSettingsBestClientLightVisuals(CUIRect MainView)
 	Ui()->DoScrollbarOption(&g_Config.m_TcAvoidRays, &g_Config.m_TcAvoidRays, &Button, BcLocalize("Avoid: hook rays"), 8, 64);
 	VisualsQoLBlock.HSplitTop(LineSize, &Button, &VisualsQoLBlock);
 	Ui()->DoScrollbarOption(&g_Config.m_TcAvoidGain, &g_Config.m_TcAvoidGain, &Button, BcLocalize("Avoid: min gain"), 1, 10);
+	DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_TcAvoidPrecise, BcLocalize("Avoid: precise (last moment)"), &g_Config.m_TcAvoidPrecise, &VisualsQoLBlock, LineSize);
+	VisualsQoLBlock.HSplitTop(LineSize, &Button, &VisualsQoLBlock);
+	Ui()->DoScrollbarOption(&g_Config.m_TcAvoidMargin, &g_Config.m_TcAvoidMargin, &Button, BcLocalize("Avoid: hitbox margin"), 0, 14);
+	VisualsQoLBlock.HSplitTop(LineSize, &Button, &VisualsQoLBlock);
+	Ui()->DoScrollbarOption(&g_Config.m_TcAvoidHudSize, &g_Config.m_TcAvoidHudSize, &Button, BcLocalize("Avoid label: size"), 4, 20);
+	VisualsQoLBlock.HSplitTop(LineSize, &Button, &VisualsQoLBlock);
+	Ui()->DoScrollbarOption(&g_Config.m_TcAvoidHudX, &g_Config.m_TcAvoidHudX, &Button, BcLocalize("Avoid label: X"), 0, 100);
+	VisualsQoLBlock.HSplitTop(LineSize, &Button, &VisualsQoLBlock);
+	Ui()->DoScrollbarOption(&g_Config.m_TcAvoidHudY, &g_Config.m_TcAvoidHudY, &Button, BcLocalize("Avoid label: Y"), 0, 100);
+	static CButtonContainer s_AvoidHudColorButton;
+	DoLine_ColorPicker(&s_AvoidHudColorButton, RealHitboxColorLineSize, 13.0f, RealHitboxColorLineSpacing, &VisualsQoLBlock, BcLocalize("Avoid label: color"), &g_Config.m_TcAvoidHudColor, color_cast<ColorRGBA>(ColorHSLA(DefaultConfig::TcAvoidHudColor)), false);
 
 	VisualsQoLBlock.HSplitTop(LineSize, &Button, &VisualsQoLBlock);
 	BcMenuBadges::DrawNew(Graphics(), Ui(), TextRender(), &Button, MarginSmall);

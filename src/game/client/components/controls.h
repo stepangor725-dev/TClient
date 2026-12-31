@@ -66,8 +66,11 @@ public:
 		int m_TargetY = 0;
 		int m_ThrowTick = 0;
 		int m_ReleaseTick = 0;
+		// candidate that saved in the last check, tried first
+		int m_LastWay = -1;
 	};
-	int SafeTicks(class CWorldCore &World, const CNetObj_PlayerInput &Input, int Ticks, bool *pHooked = nullptr) const;
+	int RunTicks(class CCharacterCore &Core, const CNetObj_PlayerInput &Input, int Ticks, bool *pHooked) const;
+	class CCharacterCore SimCore(class CWorldCore &World) const;
 	bool Avoid(CNetObj_PlayerInput &Input);
 	SAvoidHook m_aAvoidHook[NUM_DUMMIES];
 	bool m_aAvoiding[NUM_DUMMIES] = {};
