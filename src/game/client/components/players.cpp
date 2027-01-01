@@ -1260,11 +1260,13 @@ void CPlayers::OnRender()
 		else if(i == GameClient()->m_aLocalIds[0] || i == GameClient()->m_aLocalIds[1])
 		// bestclient-light
 		{
-			if(GameClient()->m_aClients[i].m_Predicted.m_FreezeEnd != 0)
+			// with inputs on m_Predicted ran ahead of the tee, freeze is taken from the real state
+			const CCharacterCore &State = g_Config.m_BclInputs != BC_INPUTS_OFF ? GameClient()->m_aClients[i].m_RegularPredicted : GameClient()->m_aClients[i].m_Predicted;
+			if(State.m_FreezeEnd != 0)
 				aRenderInfo[i].m_TeeRenderFlags |= TEE_EFFECT_FROZEN | TEE_NO_WEAPON;
-			if(GameClient()->m_aClients[i].m_Predicted.m_LiveFrozen)
+			if(State.m_LiveFrozen)
 				aRenderInfo[i].m_TeeRenderFlags |= TEE_EFFECT_FROZEN;
-			if(GameClient()->m_aClients[i].m_Predicted.m_Invincible)
+			if(State.m_Invincible)
 				aRenderInfo[i].m_TeeRenderFlags |= TEE_EFFECT_SPARKLE;
 
 			Frozen = GameClient()->m_aClients[i].m_Predicted.m_FreezeEnd != 0;

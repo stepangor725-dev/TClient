@@ -226,6 +226,64 @@ bool CControls::Avoid(CNetObj_PlayerInput &Input)
 	return Avoider.Run(Env, Input);
 }
 
+bool CControls::Unfreeze(CNetObj_PlayerInput &Output)
+{
+	const int Dummy = g_Config.m_ClDummy;
+	// not while the player holds fire himself
+	if(!GameClient()->m_Snap.m_pLocalCharacter || GameClient()->m_Snap.m_SpecInfo.m_Active || (m_aInputData[Dummy].m_Fire & 1))
+		return false;
+
+	const int LocalId = GameClient()->m_Snap.m_LocalClientId;
+	const CCharacterCore &Char = GameClient()->m_aClients[LocalId].m_RegularPredicted;
+	if(!Char.m_aWeapons[WEAPON_LASER].m_Got)
+		return false;
+
+	const int Now = Client()->PredGameTick(Dummy);
+	const int Reload = (int)(Char.m_Tuning.m_LaserFireDelay * Client()->GameTickSpeed() / 1000.0f) + 1;
+	if(Now >= m_aShotTick[Dummy] && Now - m_aShotTick[Dummy] < Reload)
+		return false;
+
+	std::array<CUnfreeze::STee, MAX_CLIENTS> aTees;
+	int NumTees = 0;
+	for(int i = 0; i < MAX_CLIENTS; i++)
+	{
+		if(i == LocalId || !GameClient()->m_Snap.m_aCharacters[i].m_Active || GameClient()->IsOtherTeam(i))
+			continue;
+		const bool Frozen = GameClient()->m_aClients[i].m_FreezeEnd != 0;
+		aTees[NumTees++] = {GameClient()->m_aClients[i].m_Predicted.m_Pos, Frozen && g_Config.m_TcUnfreezeOthers};
+	}
+
+	CUnfreeze::SEnv Env;
+	Env.m_pChar = &Char;
+	Env.m_pCollision = Collision();
+	Env.m_pTeams = &GameClient()->m_Teams;
+	Env.m_pSwitchers = &GameClient()->m_PredictedWorld.m_Core.m_vSwitchers;
+	Env.m_pTees = aTees.data();
+	Env.m_NumTees = NumTees;
+
+	vec2 Target;
+	if(!m_Unfreeze.Aim(Env, Output, Target))
+		return false;
+
+	if(Char.m_ActiveWeapon != WEAPON_LASER)
+	{
+		// like pressing the weapon key, the shot follows once the laser is out
+		if(g_Config.m_TcUnfreezeSwitch)
+			m_aInputData[Dummy].m_WantedWeapon = Output.m_WantedWeapon = WEAPON_LASER + 1;
+		return false;
+	}
+
+	// a hook thrown this tick needs the aim for itself
+	if(Output.m_Hook && Char.m_HookState == HOOK_IDLE)
+		return false;
+
+	Output.m_TargetX = (int)(Target.x * 1000.0f);
+	Output.m_TargetY = (int)(Target.y * 1000.0f);
+	Output.m_Fire = (Output.m_Fire + 1) & INPUT_STATE_MASK;
+	m_aShotTick[Dummy] = Now;
+	return true;
+}
+
 int CControls::SnapInput(int *pData)
 {
 	// bestclient-light
@@ -421,6 +479,9 @@ int CControls::SnapInput(int *pData)
 	// avoid works on a copy, so held keys stay as the player set them
 	CNetObj_PlayerInput Output = m_aInputData[g_Config.m_ClDummy];
 	const bool Avoiding = g_Config.m_TcAvoid && (Output.m_PlayerFlags & PLAYERFLAG_PLAYING) && Avoid(Output);
+	const bool Shooting = g_Config.m_TcUnfreeze && (Output.m_PlayerFlags & PLAYERFLAG_PLAYING) && Unfreeze(Output);
+	// the weapon switch for a shot goes out at once
+	Send = Send || Shooting || Output.m_WantedWeapon != m_aLastData[g_Config.m_ClDummy].m_WantedWeapon;
 	// also send the first input after avoid lets go
 	Send = Send || Avoiding || m_aAvoiding[g_Config.m_ClDummy];
 	m_aAvoiding[g_Config.m_ClDummy] = Avoiding;
@@ -430,6 +491,9 @@ int CControls::SnapInput(int *pData)
 
 	// copy and return size
 	m_aLastData[g_Config.m_ClDummy] = m_aInputData[g_Config.m_ClDummy];
+	// the counter has to be past the shot, the next input releases the button
+	if(Shooting)
+		m_aInputData[g_Config.m_ClDummy].m_Fire = (m_aInputData[g_Config.m_ClDummy].m_Fire + 2) & INPUT_STATE_MASK;
 
 	if(!Send)
 		return 0;

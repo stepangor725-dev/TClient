@@ -4932,6 +4932,23 @@ void CGameClient::UpdateRenderedCharacters()
 		{
 			m_aClients[i].m_Predicted.Write(&m_aClients[i].m_RenderCur);
 			m_aClients[i].m_PrevPredicted.Write(&m_aClients[i].m_RenderPrev);
+			// the run-ahead of the inputs can lose a hook the tee really has, draw that one then
+			if(HasFastInput && (i == m_Snap.m_LocalClientId || IsDummy) &&
+				m_aClients[i].m_RegularPredicted.m_HookState > 0 && m_aClients[i].m_RenderCur.m_HookState <= 0)
+			{
+				CNetObj_Character Real{};
+				m_aClients[i].m_RegularPredicted.Write(&Real);
+				for(CNetObj_Character *pRender : {&m_aClients[i].m_RenderPrev, &m_aClients[i].m_RenderCur})
+				{
+					pRender->m_HookState = Real.m_HookState;
+					pRender->m_HookTick = Real.m_HookTick;
+					pRender->m_HookX = Real.m_HookX;
+					pRender->m_HookY = Real.m_HookY;
+					pRender->m_HookDx = Real.m_HookDx;
+					pRender->m_HookDy = Real.m_HookDy;
+					pRender->m_HookedPlayer = Real.m_HookedPlayer;
+				}
+			}
 
 			m_aClients[i].m_IsPredicted = true;
 
@@ -4952,7 +4969,7 @@ void CGameClient::UpdateRenderedCharacters()
 				{
 					m_aClients[i].m_RenderCur.m_AttackTick = pChar->GetAttackTick();
 					if(m_Snap.m_aCharacters[i].m_Cur.m_Weapon != WEAPON_NINJA && !(pChar->m_NinjaJetpack && pChar->Core()->m_ActiveWeapon == WEAPON_GUN))
-						m_aClients[i].m_RenderCur.m_Weapon = m_aClients[i].m_Predicted.m_ActiveWeapon;
+						m_aClients[i].m_RenderCur.m_Weapon = HasFastInput ? m_aClients[i].m_RegularPredicted.m_ActiveWeapon : m_aClients[i].m_Predicted.m_ActiveWeapon;
 				}
 			}
 			else

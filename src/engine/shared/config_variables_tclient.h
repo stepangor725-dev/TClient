@@ -59,7 +59,7 @@ MACRO_CONFIG_INT(TcShowCenterWidth, tc_show_center_width, 0, 0, 20, CFGFLAG_CLIE
 MACRO_CONFIG_COL(TcShowCenterColor, tc_show_center_color, 1694498688, CFGFLAG_CLIENT | CFGFLAG_SAVE | CFGFLAG_COLALPHA, "Center lines color (enabled by tc_show_center)") // transparent red
 
 MACRO_CONFIG_INT(TcFastInput, tc_fast_input, 0, 0, 1, CFGFLAG_CLIENT | CFGFLAG_SAVE, "Uses input for prediction before the next tick")
-MACRO_CONFIG_INT(TcFastInputAmount, tc_fast_input_amount, 40, 1, 100, CFGFLAG_CLIENT | CFGFLAG_SAVE, "How many milliseconds fast input will apply")
+MACRO_CONFIG_INT(TcFastInputAmount, tc_fast_input_amount, 80, 1, 100, CFGFLAG_CLIENT | CFGFLAG_SAVE, "How many milliseconds fast input will apply")
 MACRO_CONFIG_INT(TcFastInputOthers, tc_fast_input_others, 0, 0, 1, CFGFLAG_CLIENT | CFGFLAG_SAVE, "Apply fast input to other tees")
 MACRO_CONFIG_INT(TcFastInputRepredictHook, tc_fast_input_repredict_hook, 0, 0, 1, CFGFLAG_CLIENT | CFGFLAG_SAVE, "Repredict fast input hook when the direction changes (requires Sub-Tick aiming disabled)")
 
@@ -302,8 +302,13 @@ MACRO_CONFIG_INT(TcShowhudDummyAngle, tc_showhud_dummy_angle, 0, 0, 1, CFGFLAG_C
 
 // Avoid
 MACRO_CONFIG_INT(TcAvoid, tc_avoid, 0, 0, 1, CFGFLAG_CLIENT | CFGFLAG_SAVE, "Change movement input to avoid freeze and death tiles")
+MACRO_CONFIG_INT(TcUnfreeze, tc_unfreeze, 0, 0, 1, CFGFLAG_CLIENT | CFGFLAG_SAVE, "Shoot the laser when that unfreezes you or a frozen tee")
+MACRO_CONFIG_INT(TcUnfreezeFov, tc_unfreeze_fov, 360, 10, 360, CFGFLAG_CLIENT | CFGFLAG_SAVE, "Cone around your aim for unfreeze shots, in degrees")
+MACRO_CONFIG_INT(TcUnfreezeRays, tc_unfreeze_rays, 360, 36, 720, CFGFLAG_CLIENT | CFGFLAG_SAVE, "How many directions are tried for an unfreeze shot")
+MACRO_CONFIG_INT(TcUnfreezeOthers, tc_unfreeze_others, 1, 0, 1, CFGFLAG_CLIENT | CFGFLAG_SAVE, "Also unfreeze other frozen tees")
+MACRO_CONFIG_INT(TcUnfreezeSwitch, tc_unfreeze_switch, 1, 0, 1, CFGFLAG_CLIENT | CFGFLAG_SAVE, "Take the laser out when a shot is found")
 MACRO_CONFIG_INT(TcAvoidTicks, tc_avoid_ticks, 30, 2, 40, CFGFLAG_CLIENT | CFGFLAG_SAVE, "How many ticks ahead avoid looks")
-MACRO_CONFIG_INT(TcAvoidMove, tc_avoid_move, 2, 0, 2, CFGFLAG_CLIENT | CFGFLAG_SAVE, "Direction changes by avoid: 0 none, 1 stop only, 2 also turn")
+MACRO_CONFIG_INT(TcAvoidMove, tc_avoid_move, 1, 0, 2, CFGFLAG_CLIENT | CFGFLAG_SAVE, "Direction changes by avoid: 0 none, 1 stop only, 2 also turn")
 MACRO_CONFIG_INT(TcAvoidJump, tc_avoid_jump, 1, 0, 1, CFGFLAG_CLIENT | CFGFLAG_SAVE, "Avoid may jump or stop a jump")
 MACRO_CONFIG_INT(TcAvoidHook, tc_avoid_hook, 1, 0, 1, CFGFLAG_CLIENT | CFGFLAG_SAVE, "Avoid may throw or release the hook")
 MACRO_CONFIG_INT(TcAvoidPing, tc_avoid_ping, 0, 0, 1, CFGFLAG_CLIENT | CFGFLAG_SAVE, "Avoid looks further ahead on a high ping")

@@ -3038,6 +3038,8 @@ if(CLIENT)
     components/console.h
     components/avoid.cpp
     components/avoid.h
+    components/unfreeze.cpp
+    components/unfreeze.h
     components/controls.cpp
     components/controls.h
     components/countryflags.cpp

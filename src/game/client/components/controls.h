@@ -12,6 +12,7 @@
 
 #include <game/client/component.h>
 #include <game/client/components/avoid.h>
+#include <game/client/components/unfreeze.h>
 
 class CControls : public CComponent
 {
@@ -64,6 +65,10 @@ public:
 	bool m_aAvoiding[NUM_DUMMIES] = {};
 	CNetObj_PlayerInput m_aAvoidOutput[NUM_DUMMIES] = {}; // what avoid sent instead of the held keys
 	bool m_AvoidWasOn = false;
+	// laser unfreeze, changes what is sent this tick, returns whether it shoots
+	bool Unfreeze(CNetObj_PlayerInput &Output);
+	CUnfreeze m_Unfreeze;
+	int m_aShotTick[NUM_DUMMIES] = {};
 	void ClampMousePos();
 	void ResetInput(int Dummy);
 	bool CheckNewInput();

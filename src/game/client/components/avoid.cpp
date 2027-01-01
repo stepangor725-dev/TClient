@@ -361,8 +361,26 @@ bool CAvoid::Run(const SEnv &Env, CNetObj_PlayerInput &Input)
 		const int Enough = std::min(g_Config.m_TcAvoidHookHold, 60);
 		int Longest = -1;
 		int Throw = -1;
-		for(int i = Later; i < Total && m_Budget > 0 && Longest < Enough; i++)
+		// a player who steers nowhere must not be carried sideways: then the hooks
+		// closest to straight up are tried first and the first decent one is taken
+		const bool Idle = Wanted.m_Direction == 0;
+		std::array<int, MAX_RAYS> aOrder;
+		const int NumOrder = std::min(Total - Later, MAX_RAYS);
+		for(int i = 0; i < NumOrder; i++)
+			aOrder[i] = Later + i;
+		if(Idle)
 		{
+			const auto &&Sideways = [&](int Index) {
+				const CNetObj_PlayerInput &Hook = m_aActs[Index].m_Input;
+				// downward hooks come after all upward ones
+				return absolute(Hook.m_TargetX) + (Hook.m_TargetY > 0 ? 1000 : 0);
+			};
+			std::stable_sort(aOrder.begin(), aOrder.begin() + NumOrder, [&](int Left, int Right) { return Sideways(Left) < Sideways(Right); });
+		}
+		const int GoodEnough = Idle ? 2 * SEGMENT : Enough;
+		for(int n = 0; n < NumOrder && m_Budget > 0 && Longest < GoodEnough; n++)
+		{
+			const int i = aOrder[n];
 			CCharacterCore Core = Own;
 			if(!Apply(Core, m_aActs[i], false))
 				continue;
