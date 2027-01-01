@@ -641,7 +641,7 @@ void CMenus::RenderSettingsBestClientLightVisuals(CUIRect MainView)
 	const float RealHitboxColorHeight = g_Config.m_BclShowRealHitbox ? RealHitboxColorLineSize + RealHitboxColorLineSpacing : 0.0f;
 	const float VisualsQoLBlockHeight =
 		LineSize + MarginSmall +
-		31.0f * LineSize + RealHitboxColorLineSize + RealHitboxColorLineSpacing +
+		33.0f * LineSize + RealHitboxColorLineSize + RealHitboxColorLineSpacing +
 		RealHitboxColorHeight +
 		3.0f * LineSize;
 	CUIRect VisualsQoLBlock;
@@ -665,6 +665,15 @@ void CMenus::RenderSettingsBestClientLightVisuals(CUIRect MainView)
 	DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_TcAvoidJump, BcLocalize("Avoid: auto jump"), &g_Config.m_TcAvoidJump, &VisualsQoLBlock, LineSize);
 	DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_TcAvoidHook, BcLocalize("Avoid: auto hook"), &g_Config.m_TcAvoidHook, &VisualsQoLBlock, LineSize);
 	DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_TcAvoidPing, BcLocalize("Avoid: account for ping"), &g_Config.m_TcAvoidPing, &VisualsQoLBlock, LineSize);
+	{
+		static CButtonContainer s_AvoidInputsButton;
+		const bool FastInputs = g_Config.m_BclInputs == BC_INPUTS_FAST;
+		VisualsQoLBlock.HSplitTop(LineSize, &Button, &VisualsQoLBlock);
+		if(DoButton_CheckBox(&s_AvoidInputsButton, BcLocalize("Avoid: fast inputs"), FastInputs, &Button))
+			g_Config.m_BclInputs = FastInputs ? BC_INPUTS_OFF : BC_INPUTS_FAST;
+		VisualsQoLBlock.HSplitTop(LineSize, &Button, &VisualsQoLBlock);
+		Ui()->DoScrollbarOption(&g_Config.m_TcFastInputAmount, &g_Config.m_TcFastInputAmount, &Button, BcLocalize("Avoid: inputs strength, ms"), 1, 100);
+	}
 	VisualsQoLBlock.HSplitTop(LineSize, &Button, &VisualsQoLBlock);
 	Ui()->DoScrollbarOption(&g_Config.m_TcAvoidTicks, &g_Config.m_TcAvoidTicks, &Button, BcLocalize("Avoid: ticks ahead"), 2, 40);
 	DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_TcAvoidRelease, BcLocalize("Avoid: may release your hook"), &g_Config.m_TcAvoidRelease, &VisualsQoLBlock, LineSize);
@@ -677,7 +686,7 @@ void CMenus::RenderSettingsBestClientLightVisuals(CUIRect MainView)
 	VisualsQoLBlock.HSplitTop(LineSize, &Button, &VisualsQoLBlock);
 	Ui()->DoScrollbarOption(&g_Config.m_TcAvoidHookDelay, &g_Config.m_TcAvoidHookDelay, &Button, BcLocalize("Avoid: hook pause"), 0, 50);
 	VisualsQoLBlock.HSplitTop(LineSize, &Button, &VisualsQoLBlock);
-	Ui()->DoScrollbarOption(&g_Config.m_TcAvoidHookHold, &g_Config.m_TcAvoidHookHold, &Button, BcLocalize("Avoid: hook max hold"), 2, 100);
+	Ui()->DoScrollbarOption(&g_Config.m_TcAvoidHookHold, &g_Config.m_TcAvoidHookHold, &Button, BcLocalize("Avoid: hook max hold"), 2, 500);
 	VisualsQoLBlock.HSplitTop(LineSize, &Button, &VisualsQoLBlock);
 	Ui()->DoScrollbarOption(&g_Config.m_TcAvoidRays, &g_Config.m_TcAvoidRays, &Button, BcLocalize("Avoid: hook rays"), 8, 48);
 	VisualsQoLBlock.HSplitTop(LineSize, &Button, &VisualsQoLBlock);

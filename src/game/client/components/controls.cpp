@@ -424,6 +424,7 @@ int CControls::SnapInput(int *pData)
 	// also send the first input after avoid lets go
 	Send = Send || Avoiding || m_aAvoiding[g_Config.m_ClDummy];
 	m_aAvoiding[g_Config.m_ClDummy] = Avoiding;
+	m_aAvoidOutput[g_Config.m_ClDummy] = Output;
 	if(!g_Config.m_TcAvoid)
 		m_aAvoid[g_Config.m_ClDummy].Reset();
 
@@ -585,6 +586,29 @@ float CControls::GetMaxMouseDistance() const
 	return std::min(FollowFactor != 0.0f ? CameraMaxDistance / FollowFactor + DeadZone : MaxDistance, MaxDistance);
 }
 
+bool CControls::UsesAvoidOutput(int Dummy) const
+{
+	return g_Config.m_TcAvoid && Dummy == g_Config.m_ClDummy && m_aAvoiding[Dummy] &&
+	       (m_aInputData[Dummy].m_PlayerFlags & PLAYERFLAG_PLAYING);
+}
+
+void CControls::ApplyAvoidKeys(CNetObj_PlayerInput &Input, int Dummy) const
+{
+	if(!UsesAvoidOutput(Dummy))
+		return;
+	Input.m_Direction = m_aAvoidOutput[Dummy].m_Direction;
+	Input.m_Jump = m_aAvoidOutput[Dummy].m_Jump;
+	Input.m_Hook = m_aAvoidOutput[Dummy].m_Hook;
+}
+
+void CControls::ApplyAvoidTarget(CNetObj_PlayerInput &Input, int Dummy) const
+{
+	if(!UsesAvoidOutput(Dummy))
+		return;
+	Input.m_TargetX = m_aAvoidOutput[Dummy].m_TargetX;
+	Input.m_TargetY = m_aAvoidOutput[Dummy].m_TargetY;
+}
+
 bool CControls::CheckNewInput()
 {
 	// bestclient-light
@@ -594,6 +618,7 @@ bool CControls::CheckNewInput()
 		const bool LeftPressed = m_aInputDirectionLeft[g_Config.m_ClDummy] != 0;
 		const bool RightPressed = m_aInputDirectionRight[g_Config.m_ClDummy] != 0;
 		TestInput.m_Direction = GameClient()->m_SnapTap.ResolveMovementDirection(g_Config.m_ClDummy, LeftPressed, RightPressed, false);
+		ApplyAvoidKeys(TestInput, g_Config.m_ClDummy);
 
 		bool NewInput = false;
 		if(m_aFastInput[g_Config.m_ClDummy].m_Direction != TestInput.m_Direction)
@@ -617,6 +642,7 @@ bool CControls::CheckNewInput()
 			TestInput.m_TargetY = (int)m_aMousePos[g_Config.m_ClDummy].y;
 		}
 
+		ApplyAvoidTarget(TestInput, g_Config.m_ClDummy);
 		m_aFastInput[g_Config.m_ClDummy] = TestInput;
 		return NewInput;
 	}
@@ -634,6 +660,7 @@ bool CControls::CheckNewInput()
 			TestInput.m_Direction = GameClient()->m_SnapTap.ResolveMovementDirection(Dummy, LeftPressed, RightPressed, false);
 			// bestclient-light
 		}
+		ApplyAvoidKeys(TestInput, Dummy);
 
 		if(m_aFastInput[Dummy].m_Direction != TestInput.m_Direction)
 			NewInput[Dummy] = true;
@@ -688,6 +715,7 @@ bool CControls::CheckNewInput()
 			TestInput.m_TargetY = m_aFastInput[Dummy].m_TargetY;
 		}
 
+		ApplyAvoidTarget(TestInput, Dummy);
 		m_aFastInput[Dummy] = TestInput;
 	}
 

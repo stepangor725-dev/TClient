@@ -72,65 +72,67 @@ int CAvoid::Sim(CCharacterCore &Core, const CNetObj_PlayerInput &Input, int Tick
 	return Ticks;
 }
 
-// a plan is safe if holding it, or holding the hook for a while and letting go, survives
-bool CAvoid::PlanSafe(const CCharacterCore &From, const SPlan &Plan)
+// holds an act for one segment, false if the tee dies on the way
+bool CAvoid::Apply(CCharacterCore &Core, const SAct &Act, bool Continued)
 {
-	CCharacterCore Core = From;
-	const int Safe = Sim(Core, Plan.m_Input, m_Ticks);
-	if(Safe >= m_Ticks)
-		return !Plan.m_Hook || Core.m_HookState == HOOK_GRABBED;
-	if(!Plan.m_Hook)
+	int Ticks = SEGMENT;
+	if(Act.m_Hook && !Continued && Core.m_HookState != HOOK_IDLE)
+	{
+		// the button has to be up before a new hook
+		CNetObj_PlayerInput Up = Act.m_Input;
+		Up.m_Hook = 0;
+		if(Sim(Core, Up, 1) < 1)
+			return false;
+		Ticks--;
+	}
+	if(Sim(Core, Act.m_Input, Ticks) < Ticks)
 		return false;
-
-	// short tap: let go before the hook drags the tee into something
-	const int Hold = std::min(Safe - 1, m_Ticks / 2);
-	if(Hold < 2)
-		return false;
-	Core = From;
-	Sim(Core, Plan.m_Input, Hold);
-	if(Core.m_HookState != HOOK_GRABBED)
-		return false;
-	CNetObj_PlayerInput Release = Plan.m_Input;
-	Release.m_Hook = 0;
-	return Sim(Core, Release, m_Ticks - Hold) >= m_Ticks - Hold;
+	// a hook that catches nothing is not a way out
+	return !Act.m_Hook || Continued || Core.m_HookState == HOOK_GRABBED;
 }
 
-// can the tee still be saved after Delay more ticks of Input, using the first Plans plans?
-bool CAvoid::CanRecover(const CCharacterCore &From, const CNetObj_PlayerInput &Input, int Delay, int Plans)
+// is there a row of inputs that keeps the tee alive for Depth more segments?
+// Carry is the input that is already held, Last the act it came from
+bool CAvoid::Survives(const CCharacterCore &From, const CNetObj_PlayerInput &Carry, int Last, int Depth)
+{
+	if(Depth <= 0)
+		return true;
+
+	// carrying on first, then what saved last time, then everything else
+	const int Hint = m_aHint[Depth];
+	for(int i = -2; i < m_NumActs && m_Budget > 0; i++)
+	{
+		const int Index = i == -2 ? -1 : (i == -1 ? Hint : i);
+		if(i >= -1 && (Index < 0 || Index >= m_NumActs || Index == Last || (i >= 0 && Index == Hint)))
+			continue;
+
+		CCharacterCore Core = From;
+		if(Index < 0)
+		{
+			if(Sim(Core, Carry, SEGMENT) < SEGMENT)
+				continue;
+		}
+		else if(!Apply(Core, m_aActs[Index], false))
+		{
+			continue;
+		}
+		if(Survives(Core, Index < 0 ? Carry : m_aActs[Index].m_Input, Index < 0 ? Last : Index, Depth - 1))
+		{
+			if(Index >= 0)
+				m_aHint[Depth] = Index;
+			return true;
+		}
+	}
+	return false;
+}
+
+// can the tee still be saved after Delay more ticks of Input?
+bool CAvoid::CanRecover(const CCharacterCore &From, const CNetObj_PlayerInput &Input, int Delay)
 {
 	CCharacterCore Core = From;
 	if(Sim(Core, Input, Delay) < Delay)
 		return false;
-
-	// carrying on is the first way out, then the one that worked last time, then the rest
-	CCharacterCore Same = Core;
-	if(Sim(Same, Input, m_Ticks) >= m_Ticks)
-		return true;
-	for(int i = -1; i < Plans && m_Budget > 0; i++)
-	{
-		const int Index = i < 0 ? m_LastPlan : i;
-		if(Index < 0 || Index >= Plans || (i >= 0 && Index == m_LastPlan))
-			continue;
-		const SPlan &Plan = m_aPlans[Index];
-		// a new hook needs the button to be up first
-		if(Plan.m_Hook && Core.m_HookState != HOOK_IDLE)
-		{
-			if(Input.m_Hook && !g_Config.m_TcAvoidRelease)
-				continue;
-			CCharacterCore Released = Core;
-			CNetObj_PlayerInput Up = Input;
-			Up.m_Hook = 0;
-			if(Sim(Released, Up, 1) < 1 || !PlanSafe(Released, Plan))
-				continue;
-		}
-		else if(!PlanSafe(Core, Plan))
-		{
-			continue;
-		}
-		m_LastPlan = Index;
-		return true;
-	}
-	return false;
+	return Survives(Core, Input, -1, m_Segments);
 }
 
 // is the player's hook on another tee, or about to reach one?
@@ -188,7 +190,7 @@ bool CAvoid::Run(const SEnv &Env, CNetObj_PlayerInput &Input)
 	if(Wanted.m_Hook || !g_Config.m_TcAvoidHook || Now - m_ThrowTick >= g_Config.m_TcAvoidHookHold)
 		Release();
 
-	m_Ticks = g_Config.m_TcAvoidTicks + Env.m_ExtraTicks;
+	m_Segments = std::clamp((g_Config.m_TcAvoidTicks + Env.m_ExtraTicks + SEGMENT - 1) / SEGMENT, 1, MAX_SEGMENTS);
 	m_Budget = g_Config.m_TcAvoidBudget;
 
 	CWorldCore World;
@@ -243,20 +245,16 @@ bool CAvoid::Run(const SEnv &Env, CNetObj_PlayerInput &Input)
 	}
 	std::stable_sort(aKeys.begin(), aKeys.begin() + NumKeys, [](const auto &Left, const auto &Right) { return Left.first < Right.first; });
 
-	m_NumPlans = 0;
+	m_NumActs = 0;
 	for(int i = 0; i < NumKeys; i++)
-		m_aPlans[m_NumPlans++] = {aKeys[i].second, false};
+		m_aActs[m_NumActs++] = {aKeys[i].second, false};
 
-	// new hooks: inside the fov, the ones closest to the player's aim first
-	const bool MayHook = g_Config.m_TcAvoidHook && !OnTee && !(Wanted.m_Fire & 1) && !m_Holding &&
-			     Now - m_ReleaseTick >= g_Config.m_TcAvoidHookDelay;
-	if(MayHook)
-	{
-		const int Rays = std::min(g_Config.m_TcAvoidRays, MAX_RAYS);
+	// hooks: inside the fov, the ones closest to the player's aim first
+	const auto &&AddHooks = [&](int Rays) {
 		const float Aim = std::atan2((float)Wanted.m_TargetY, (float)Wanted.m_TargetX);
 		const float Step = 2.0f * pi / Rays;
 		const float HalfFov = g_Config.m_TcAvoidFov * pi / 360.0f;
-		for(int i = 0; i < Rays; i++)
+		for(int i = 0; i < Rays && m_NumActs < MAX_ACTS; i++)
 		{
 			const float Offset = ((i + 1) / 2) * Step;
 			if(Offset > HalfFov + 0.001f)
@@ -266,9 +264,13 @@ bool CAvoid::Run(const SEnv &Env, CNetObj_PlayerInput &Input)
 			Hook.m_Hook = 1;
 			Hook.m_TargetX = (int)Target.x;
 			Hook.m_TargetY = (int)Target.y;
-			m_aPlans[m_NumPlans++] = {Hook, true};
+			m_aActs[m_NumActs++] = {Hook, true};
 		}
-	}
+	};
+	// for the ways out later a few directions are enough
+	const bool Hooks = g_Config.m_TcAvoidHook && !OnTee;
+	if(Hooks)
+		AddHooks(12);
 
 	const auto &&Hold = [&]() {
 		CNetObj_PlayerInput Keep = Wanted;
@@ -278,58 +280,158 @@ bool CAvoid::Run(const SEnv &Env, CNetObj_PlayerInput &Input)
 		return Keep;
 	};
 
-	// a hook that was just thrown needs a few ticks before it pulls
-	if(m_Holding && Now - m_ThrowTick < g_Config.m_TcAvoidHookMin)
+	const int Horizon = m_Segments * SEGMENT;
+	// one long hook instead of many clicks: an own hook stays while it is safe
+	// and the player's input alone still isn't, steering with the keys if that helps
+	if(m_Holding)
 	{
-		const CNetObj_PlayerInput Keep = Hold();
-		if(CanRecover(Own, Keep, 1, m_NumPlans))
+		// let go only once there is no need for a new hook soon: the player is safe
+		// for a long while, or has swung past the anchor on the way where he steers
+		bool Done = false;
+		if(Now - m_ThrowTick >= g_Config.m_TcAvoidHookMin)
 		{
-			Input = Keep;
-			return true;
+			CCharacterCore Alone = Own;
+			m_Budget = g_Config.m_TcAvoidBudget;
+			Done = Sim(Alone, Wanted, RELEASE_TICKS) >= RELEASE_TICKS;
+			const bool Behind = Env.m_pChar->m_HookState == HOOK_GRABBED &&
+					    Wanted.m_Direction * (Env.m_pChar->m_HookPos.x - Env.m_pChar->m_Pos.x) < -96.0f;
+			if(!Done && Behind)
+				Done = CanRecover(Own, Wanted, g_Config.m_TcAvoidReact + 1);
 		}
+		if(!Done)
+		{
+			for(int i = 0; i < NumKeys; i++)
+			{
+				const CNetObj_PlayerInput &Key = m_aActs[i].m_Input;
+				if(!Key.m_Hook)
+					continue;
+				m_Budget = g_Config.m_TcAvoidBudget / 4;
+				if(!CanRecover(Own, Key, 1))
+					continue;
+				Input = Key;
+				return true;
+			}
+			// no sure way out found, letting go must not make it worse
+			CCharacterCore Kept = Own;
+			CCharacterCore Freed = Own;
+			if(Sim(Kept, Hold(), Horizon) > Sim(Freed, Wanted, Horizon) + 2)
+			{
+				Input = Hold();
+				return true;
+			}
+		}
+		Release();
 	}
 
-	// stay out of the way while the player can still be saved later,
-	// an own hook is let go a bit more carefully to not throw it again right away
-	const int Delay = g_Config.m_TcAvoidReact + (m_Holding ? 3 : 0);
-	if(CanRecover(Own, Wanted, Delay, m_NumPlans))
+	// stay out of the way while the player can still be saved later, an own hook
+	// is let go a bit more carefully to not throw it again right away
+	const int Delay = g_Config.m_TcAvoidReact;
+	m_Budget = g_Config.m_TcAvoidBudget / 2;
+	if(CanRecover(Own, Wanted, Delay))
 	{
 		Release();
 		return false;
 	}
 
-	// the smallest change that keeps the tee savable: first one that the keys alone
-	// can carry on from, then a new hook, then anything that a later hook can save.
-	// The cheap checks go first, so they are not starved of the budget
-	const auto &&Use = [&](const CNetObj_PlayerInput &Chosen) {
-		if(m_Holding && !Chosen.m_Hook)
-			Release();
-		Input = Chosen;
-		return true;
-	};
-	for(int i = 0; i < NumKeys && m_Budget > 0; i++)
+	// the smallest change that keeps the tee savable, a hook later counts too,
+	// so avoid only throws one now when the keys are not enough
+	for(int i = 0; i < NumKeys; i++)
 	{
-		if(CanRecover(Own, m_aPlans[i].m_Input, 1, NumKeys))
-			return Use(m_aPlans[i].m_Input);
-	}
-	for(int i = NumKeys; i < m_NumPlans && m_Budget > 0 && Own.m_HookState == HOOK_IDLE; i++)
-	{
-		if(!PlanSafe(Own, m_aPlans[i]))
+		m_Budget = g_Config.m_TcAvoidBudget / 8;
+		// the own hook is gone at this point
+		if(m_aActs[i].m_Input.m_Hook && !Wanted.m_Hook)
 			continue;
-		m_Holding = true;
-		m_TargetX = m_aPlans[i].m_Input.m_TargetX;
-		m_TargetY = m_aPlans[i].m_Input.m_TargetY;
-		m_ThrowTick = Now;
-		Input = m_aPlans[i].m_Input;
+		if(!CanRecover(Own, m_aActs[i].m_Input, 1))
+			continue;
+		Input = m_aActs[i].m_Input;
 		return true;
-	}
-	for(int i = 0; i < NumKeys && m_Budget > 0 && m_NumPlans > NumKeys; i++)
-	{
-		if(CanRecover(Own, m_aPlans[i].m_Input, 1, m_NumPlans))
-			return Use(m_aPlans[i].m_Input);
 	}
 
-	// nothing left to try: leave the player alone
+	const bool MayThrow = Hooks && !(Wanted.m_Fire & 1) && !m_Holding &&
+			      Now - m_ReleaseTick >= g_Config.m_TcAvoidHookDelay && Own.m_HookState == HOOK_IDLE;
+	if(MayThrow)
+	{
+		const int Later = m_NumActs;
+		AddHooks(std::min(g_Config.m_TcAvoidRays, MAX_RAYS));
+		const int Total = m_NumActs;
+		m_NumActs = Later;
+		m_Budget = g_Config.m_TcAvoidBudget;
+		// the hook that can stay the longest needs the fewest new clicks, but only
+		// as long as there is still a way out when it is let go
+		const int Enough = std::min(g_Config.m_TcAvoidHookHold, 60);
+		int Longest = -1;
+		int Throw = -1;
+		for(int i = Later; i < Total && m_Budget > 0 && Longest < Enough; i++)
+		{
+			CCharacterCore Core = Own;
+			if(!Apply(Core, m_aActs[i], false))
+				continue;
+			CNetObj_PlayerInput Up = m_aActs[i].m_Input;
+			Up.m_Hook = 0;
+			int Held = -1;
+			for(int Ticks = SEGMENT; Ticks <= Enough; Ticks += SEGMENT)
+			{
+				CCharacterCore Off = Core;
+				if(!Survives(Off, Up, -1, m_Segments - 1) && !Survives(Core, m_aActs[i].m_Input, -1, m_Segments - 1))
+					break;
+				Held = Ticks;
+				if(Sim(Core, m_aActs[i].m_Input, SEGMENT) < SEGMENT)
+					break;
+			}
+			if(Held > Longest)
+			{
+				Longest = Held;
+				Throw = i;
+			}
+		}
+		if(Throw >= 0)
+		{
+			m_Holding = true;
+			m_TargetX = m_aActs[Throw].m_Input.m_TargetX;
+			m_TargetY = m_aActs[Throw].m_Input.m_TargetY;
+			m_ThrowTick = Now;
+			Input = m_aActs[Throw].m_Input;
+			return true;
+		}
+	}
+
+	// nothing is safe for the whole look ahead: take what lasts longest
+	m_Budget = g_Config.m_TcAvoidBudget;
+	int Best = -1;
+	int BestAct = -1;
+	CCharacterCore Core = Own;
+	const int Wait = Sim(Core, Wanted, Horizon);
+	for(int i = 0; i < m_NumActs; i++)
+	{
+		if((m_aActs[i].m_Hook && !MayThrow) || (m_aActs[i].m_Input.m_Hook && !Wanted.m_Hook && !m_aActs[i].m_Hook))
+			continue;
+		Core = Own;
+		const int Safe = Sim(Core, m_aActs[i].m_Input, Horizon);
+		if(Safe > Best)
+		{
+			Best = Safe;
+			BestAct = i;
+		}
+	}
+	if(BestAct >= 0 && Best > Wait + 2)
+	{
+		const CNetObj_PlayerInput &Chosen = m_aActs[BestAct].m_Input;
+		if(m_aActs[BestAct].m_Hook)
+		{
+			m_Holding = true;
+			m_TargetX = Chosen.m_TargetX;
+			m_TargetY = Chosen.m_TargetY;
+			m_ThrowTick = Now;
+		}
+		else if(m_Holding && !Chosen.m_Hook)
+		{
+			Release();
+		}
+		Input = Chosen;
+		return true;
+	}
+
+	// nothing helps: leave the player alone
 	Release();
 	return false;
 }

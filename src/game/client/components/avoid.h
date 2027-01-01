@@ -32,25 +32,33 @@ public:
 	void Reset() { *this = CAvoid(); }
 
 private:
+	static constexpr int MAX_KEYS = 18;
 	static constexpr int MAX_RAYS = 48;
-	static constexpr int MAX_PLANS = 18 + MAX_RAYS;
+	static constexpr int MAX_ACTS = MAX_KEYS + MAX_RAYS;
+	static constexpr int SEGMENT = 6; // ticks a planned input is held
+	static constexpr int MAX_SEGMENTS = 8;
+	static constexpr int RELEASE_TICKS = 100; // own hook is let go if this safe without it
 
-	struct SPlan
+	// an input a way out can be made of
+	struct SAct
 	{
 		CNetObj_PlayerInput m_Input;
-		bool m_Hook; // throws a new hook
+		bool m_Hook; // needs a fresh press of the hook button
 	};
 
 	int Sim(CCharacterCore &Core, const CNetObj_PlayerInput &Input, int Ticks);
-	bool PlanSafe(const CCharacterCore &From, const SPlan &Plan);
-	bool CanRecover(const CCharacterCore &From, const CNetObj_PlayerInput &Input, int Delay, int Plans);
+	bool Apply(CCharacterCore &Core, const SAct &Act, bool Continued);
+	bool Survives(const CCharacterCore &From, const CNetObj_PlayerInput &Carry, int Last, int Depth);
+	bool CanRecover(const CCharacterCore &From, const CNetObj_PlayerInput &Input, int Delay);
 	bool HooksTee(const SEnv &Env, const CNetObj_PlayerInput &Input) const;
 
 	CCollision *m_pCollision = nullptr;
-	std::array<SPlan, MAX_PLANS> m_aPlans;
-	int m_NumPlans = 0;
-	int m_Ticks = 0;
+	std::array<SAct, MAX_ACTS> m_aActs;
+	int m_NumActs = 0;
+	int m_Segments = 0;
 	int m_Budget = 0;
+	// what saved at each depth last time, tried first
+	std::array<int, MAX_SEGMENTS + 1> m_aHint = {};
 
 	// hook thrown by avoid itself
 	bool m_Holding = false;
@@ -58,7 +66,6 @@ private:
 	int m_TargetY = 0;
 	int m_ThrowTick = 0;
 	int m_ReleaseTick = -1000;
-	int m_LastPlan = -1; // saved last time, tried first
 };
 
 #endif

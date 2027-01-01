@@ -62,10 +62,15 @@ public:
 	bool Avoid(CNetObj_PlayerInput &Input);
 	CAvoid m_aAvoid[NUM_DUMMIES];
 	bool m_aAvoiding[NUM_DUMMIES] = {};
+	CNetObj_PlayerInput m_aAvoidOutput[NUM_DUMMIES] = {}; // what avoid sent instead of the held keys
 	bool m_AvoidWasOn = false;
 	void ClampMousePos();
 	void ResetInput(int Dummy);
 	bool CheckNewInput();
+	// fast input has to predict what avoid sends, not the held keys
+	bool UsesAvoidOutput(int Dummy) const;
+	void ApplyAvoidKeys(CNetObj_PlayerInput &Input, int Dummy) const;
+	void ApplyAvoidTarget(CNetObj_PlayerInput &Input, int Dummy) const;
 
 private:
 	static void ConKeyInputState(IConsole::IResult *pResult, void *pUserData);
