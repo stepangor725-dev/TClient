@@ -260,6 +260,15 @@ bool CAvoid::HooksTee(const SEnv &Env, const CNetObj_PlayerInput &Input) const
 
 bool CAvoid::Run(const SEnv &Env, CNetObj_PlayerInput &Input)
 {
+	const bool UserHook = Input.m_Hook;
+	const bool Changed = Plan(Env, Input);
+	m_UserHook = UserHook;
+	m_SentHook = Input.m_Hook;
+	return Changed;
+}
+
+bool CAvoid::Plan(const SEnv &Env, CNetObj_PlayerInput &Input)
+{
 	m_pCollision = Env.m_pCollision;
 	m_Doomed = false;
 	if(Env.m_pChar->m_IsInFreeze || IsBadArea(m_pCollision, AreaAt(m_pCollision, Env.m_pChar->m_Pos)))
@@ -280,17 +289,12 @@ bool CAvoid::Run(const SEnv &Env, CNetObj_PlayerInput &Input)
 			m_ReleaseTick = Now;
 		m_Holding = false;
 	};
-	const bool Pressed = Wanted.m_Hook && !m_UserHook;
-	m_UserHook = Wanted.m_Hook;
-	// the player hooks at a tee while avoid's hook is out: let go for one tick,
-	// otherwise his hook would never be thrown
-	if(Pressed && m_Holding && Env.m_pChar->m_HookState != HOOK_IDLE && g_Config.m_TcAvoidKeepTee &&
-		TeeOnWay(Env, Env.m_pChar->m_Pos, normalize(vec2(Wanted.m_TargetX, Wanted.m_TargetY)), Env.m_pChar->m_Tuning.m_HookLength, CCharacterCore::PhysicalSize() + 8.0f, 0.36f))
-	{
-		Release();
-		Input.m_Hook = 0;
-		return true;
-	}
+	// the button is still down from our own hook, his press would never throw one:
+	// it has to go up for a tick first
+	if(Wanted.m_Hook && !m_UserHook && m_SentHook)
+		m_Waiting = true;
+	if(!Wanted.m_Hook || !m_SentHook || Env.m_pChar->m_HookState == HOOK_IDLE)
+		m_Waiting = false;
 	if(Wanted.m_Hook || !g_Config.m_TcAvoidHook || Now - m_ThrowTick >= g_Config.m_TcAvoidHookHold)
 		Release();
 
@@ -313,6 +317,32 @@ bool CAvoid::Run(const SEnv &Env, CNetObj_PlayerInput &Input)
 		Own.SetHookedPlayer(-1);
 		Own.m_HookState = HOOK_RETRACTED;
 	}
+
+	// his hook goes out as soon as that does not get him killed, at a tee right away
+	if(m_Waiting)
+	{
+		CCharacterCore Swap = Own;
+		CNetObj_PlayerInput Up = Wanted;
+		Up.m_Hook = 0;
+		m_Budget = g_Config.m_TcAvoidBudget;
+		const bool AtTee = g_Config.m_TcAvoidKeepTee && TeeOnWay(Env, Own.m_Pos, normalize(vec2(Wanted.m_TargetX, Wanted.m_TargetY)), Own.m_Tuning.m_HookLength, CCharacterCore::PhysicalSize() + 8.0f, 0.36f);
+		if(AtTee || (Sim(Swap, Up, 1) == 1 && CanRecover(Swap, Wanted, SWAP_TICKS)))
+		{
+			m_Waiting = false;
+			Release();
+			Input = Up;
+			return true;
+		}
+	}
+
+	// once our hook is out the aim does not matter to it, so it stays his
+	const bool Thrown = Env.m_pChar->m_HookState != HOOK_IDLE && Now - m_ThrowTick > AIM_TICKS;
+	const auto &&OwnAim = [&](CNetObj_PlayerInput &Key) {
+		if(Thrown)
+			return;
+		Key.m_TargetX = m_TargetX;
+		Key.m_TargetY = m_TargetY;
+	};
 
 	// plans ordered by how much they differ from what the player presses
 	std::array<std::pair<int, CNetObj_PlayerInput>, 18> aKeys;
@@ -337,13 +367,12 @@ bool CAvoid::Run(const SEnv &Env, CNetObj_PlayerInput &Input)
 				Key.m_Jump = Jump;
 				Key.m_Hook = Hook;
 				if(Ours)
-				{
-					Key.m_TargetX = m_TargetX;
-					Key.m_TargetY = m_TargetY;
-				}
-				const int HookCost = m_Holding ? (Hook ? 0 : 1) : 2 * (Hook != (Wanted.m_Hook ? 1 : 0));
+					OwnAim(Key);
+				// cutting his hook comes after everything that keeps it
+				const int HookCost = m_Holding ? (Hook ? 0 : 1) : (Hook == (Wanted.m_Hook ? 1 : 0) ? 0 : (Wanted.m_Hook ? 20 : 2));
 				const int TurnCost = Wanted.m_Direction != 0 && Direction == -Wanted.m_Direction ? 2 : 0;
-				aKeys[NumKeys++] = {2 * absolute(Direction - Wanted.m_Direction) + 4 * (Jump != (Wanted.m_Jump ? 1 : 0)) + HookCost + TurnCost, Key};
+				// jumping is tried before stopping him
+				aKeys[NumKeys++] = {5 * absolute(Direction - Wanted.m_Direction) + 4 * (Jump != (Wanted.m_Jump ? 1 : 0)) + HookCost + TurnCost, Key};
 			}
 		}
 	}
@@ -392,8 +421,7 @@ bool CAvoid::Run(const SEnv &Env, CNetObj_PlayerInput &Input)
 	const auto &&Hold = [&]() {
 		CNetObj_PlayerInput Keep = Wanted;
 		Keep.m_Hook = 1;
-		Keep.m_TargetX = m_TargetX;
-		Keep.m_TargetY = m_TargetY;
+		OwnAim(Keep);
 		return Keep;
 	};
 
@@ -462,6 +490,13 @@ bool CAvoid::Run(const SEnv &Env, CNetObj_PlayerInput &Input)
 			continue;
 		if(!CanRecover(Own, m_aActs[i].m_Input, 1))
 			continue;
+		if(Wanted.m_Hook && !m_aActs[i].m_Input.m_Hook)
+		{
+			// cutting it can wait as long as there is still a way out a tick later
+			m_Budget = g_Config.m_TcAvoidBudget / 4;
+			if(CanRecover(Own, Wanted, 1))
+				return false;
+		}
 		Input = m_aActs[i].m_Input;
 		return true;
 	}
@@ -478,7 +513,7 @@ bool CAvoid::Run(const SEnv &Env, CNetObj_PlayerInput &Input)
 		// the hook that can stay the longest needs the fewest new clicks, but only
 		// as long as there is still a way out when it is let go
 		const int Enough = std::min(g_Config.m_TcAvoidHookHold, 60);
-		int Longest = -1;
+		int Top = -1;
 		int Throw = -1;
 		// a player who steers nowhere must not be carried sideways: then the hooks
 		// closest to straight up are tried first and the first decent one is taken
@@ -497,7 +532,7 @@ bool CAvoid::Run(const SEnv &Env, CNetObj_PlayerInput &Input)
 			std::stable_sort(aOrder.begin(), aOrder.begin() + NumOrder, [&](int Left, int Right) { return Sideways(Left) < Sideways(Right); });
 		}
 		const int GoodEnough = Idle ? 2 * SEGMENT : Enough;
-		for(int n = 0; n < NumOrder && m_Budget > 0 && Longest < GoodEnough; n++)
+		for(int n = 0; n < NumOrder && m_Budget > 0 && (!Idle || Top < GoodEnough); n++)
 		{
 			const int i = aOrder[n];
 			CCharacterCore Core = Own;
@@ -515,9 +550,21 @@ bool CAvoid::Run(const SEnv &Env, CNetObj_PlayerInput &Input)
 				if(Sim(Core, m_aActs[i].m_Input, SEGMENT) < SEGMENT)
 					break;
 			}
-			if(Held > Longest)
+			// going somewhere: of the hooks that last, the one that takes him forward and up
+			int Score = Held;
+			if(!Idle && Held >= 2 * SEGMENT)
 			{
-				Longest = Held;
+				CCharacterCore Ride = Core;
+				const int Left = m_Budget;
+				Sim(Ride, m_aActs[i].m_Input, RIDE_TICKS);
+				m_Budget = Left;
+				const float Forward = (Ride.m_Pos.x - Own.m_Pos.x) * Wanted.m_Direction;
+				const float Rise = Own.m_Pos.y - Ride.m_Pos.y;
+				Score = 1000 + std::min(Held, 4 * SEGMENT) * 4 + (int)(Forward + Rise);
+			}
+			if(Score > Top)
+			{
+				Top = Score;
 				Throw = i;
 			}
 		}
@@ -551,6 +598,23 @@ bool CAvoid::Run(const SEnv &Env, CNetObj_PlayerInput &Input)
 		}
 	}
 	m_Doomed = std::max(Best, Wait) < Horizon;
+	// nothing else helps: turning around is still better than freezing
+	if(m_Doomed && g_Config.m_TcAvoidMove < 2 && Wanted.m_Direction != 0)
+	{
+		CNetObj_PlayerInput Turn = Wanted;
+		Turn.m_Direction = -Wanted.m_Direction;
+		for(int Jump = 0; Jump <= 1; Jump++)
+		{
+			Turn.m_Jump = Jump;
+			m_Budget = g_Config.m_TcAvoidBudget / 4;
+			if(CanRecover(Own, Turn, 1))
+			{
+				m_Doomed = false;
+				Input = Turn;
+				return true;
+			}
+		}
+	}
 	if(BestAct >= 0 && Best > Wait + 2)
 	{
 		const CNetObj_PlayerInput &Chosen = m_aActs[BestAct].m_Input;

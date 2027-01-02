@@ -71,7 +71,7 @@ void CMenus::RenderSettingsBestClientLightMod(CUIRect MainView)
 	Check(Left, &g_Config.m_TcUnfreezeSwitch, "Сам доставать лазер");
 	Slider(Left, &g_Config.m_TcUnfreezeFov, "FOV лазера", 10, 360);
 	Slider(Left, &g_Config.m_TcUnfreezeRays, "Лучи лазера", 36, 720);
-	Slider(Left, &g_Config.m_TcUnfreezeAhead, "Без avoid: за сколько тиков", 4, 60);
+	Slider(Left, &g_Config.m_TcUnfreezeAhead, "Стрелять за сколько тиков до фриза", 4, 60);
 
 	Headline(Right, "Сам держится / едет");
 	static CButtonContainer s_HoldButton, s_LeftButton, s_RightButton;

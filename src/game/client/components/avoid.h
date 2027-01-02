@@ -42,6 +42,9 @@ private:
 	static constexpr int RELEASE_TICKS = 100; // own hook is let go if this safe without it
 	static constexpr int STAND_TICKS = 25; // safe ground has to stay safe this long
 	static constexpr int FOLLOW_TICKS = 100; // how far the player's way is followed
+	static constexpr int SWAP_TICKS = 3; // room his own hook has to leave to replace ours
+	static constexpr int AIM_TICKS = 2; // our aim is sent this long after a throw
+	static constexpr int RIDE_TICKS = 12; // how far a hook is followed to see where it takes him
 
 	enum class EOutcome
 	{
@@ -57,6 +60,7 @@ private:
 		bool m_Hook; // needs a fresh press of the hook button
 	};
 
+	bool Plan(const SEnv &Env, CNetObj_PlayerInput &Input);
 	int Sim(CCharacterCore &Core, const CNetObj_PlayerInput &Input, int Ticks);
 	bool Apply(CCharacterCore &Core, const SAct &Act, bool Continued);
 	bool Survives(const CCharacterCore &From, const CNetObj_PlayerInput &Carry, int Last, int Depth);
@@ -80,6 +84,8 @@ private:
 	int m_ThrowTick = 0;
 	int m_ReleaseTick = -1000;
 	bool m_UserHook = false; // the player's hook button on the tick before
+	bool m_SentHook = false; // the hook button the game got then
+	bool m_Waiting = false; // he pressed while our hook was out
 	bool m_Doomed = false;
 };
 

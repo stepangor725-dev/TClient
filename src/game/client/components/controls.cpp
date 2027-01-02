@@ -304,7 +304,6 @@ bool CControls::AutoDrive(CNetObj_PlayerInput &Input)
 
 bool CControls::Unfreeze(CNetObj_PlayerInput &Output)
 {
-	static constexpr int AVOID_AHEAD = 40; // ticks, covers avoid's look ahead
 	const int Dummy = g_Config.m_ClDummy;
 	// not while the player holds fire himself
 	if(!GameClient()->m_Snap.m_pLocalCharacter || GameClient()->m_Snap.m_SpecInfo.m_Active || (m_aInputData[Dummy].m_Fire & 1))
@@ -337,14 +336,12 @@ bool CControls::Unfreeze(CNetObj_PlayerInput &Output)
 	Env.m_pSwitchers = &GameClient()->m_PredictedWorld.m_Core.m_vSwitchers;
 	Env.m_pTees = aTees.data();
 	Env.m_NumTees = NumTees;
+	// the shot has to be out before the freeze, but only just: earlier it is
+	// mostly a guess about what the player does next
+	Env.m_Ahead = g_Config.m_TcUnfreezeAhead;
+	// the laser is for when avoid has no way left
 	if(g_Config.m_TcAvoid || g_Config.m_TcAuto)
-	{
-		// the laser is for when avoid has no way left
 		Env.m_ForSelf = m_aAvoid[Dummy].Doomed();
-		Env.m_Ahead = AVOID_AHEAD;
-	}
-	else
-		Env.m_Ahead = g_Config.m_TcUnfreezeAhead;
 
 	vec2 Target;
 	if(!m_Unfreeze.Aim(Env, Output, Target))
