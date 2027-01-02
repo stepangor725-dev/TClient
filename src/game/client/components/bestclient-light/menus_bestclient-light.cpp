@@ -48,6 +48,7 @@ enum
 	BESTCLIENT_LIGHT_TAB_TOOLS,
 	BESTCLIENT_LIGHT_TAB_CONFIGS,
 	BESTCLIENT_LIGHT_TAB_INFO,
+	BESTCLIENT_LIGHT_TAB_MOD,
 	NUM_BESTCLIENT_LIGHT_TABS,
 };
 
@@ -475,7 +476,7 @@ void CMenus::RenderSettingsBestClientLight(CUIRect MainView)
 	MainView.HSplitTop(BestClientLightUiTheme::IsNewTabOption() ? 6.0f : 8.0f, nullptr, &MainView);
 
 	auto IsTabHidden = [&](int Tab) {
-		return Tab != BESTCLIENT_LIGHT_TAB_INFO && Tab != BESTCLIENT_LIGHT_TAB_CONFIGS && IsBestClientLightTabFlagSet(g_Config.m_BclBestClientLightSettingsTabs, Tab);
+		return Tab != BESTCLIENT_LIGHT_TAB_INFO && Tab != BESTCLIENT_LIGHT_TAB_CONFIGS && Tab != BESTCLIENT_LIGHT_TAB_MOD && IsBestClientLightTabFlagSet(g_Config.m_BclBestClientLightSettingsTabs, Tab);
 	};
 	auto BarTab = [&](int Tab) {
 		return Tab == BESTCLIENT_LIGHT_TAB_CONFIGS ? BESTCLIENT_LIGHT_TAB_TOOLS : Tab;
@@ -486,8 +487,10 @@ void CMenus::RenderSettingsBestClientLight(CUIRect MainView)
 		BcLocalize("Tools"),
 		BcLocalize("Configs"),
 		BcLocalize("Info"),
+		"Avoid Mod",
 	};
 	const int aTabOrder[] = {
+		BESTCLIENT_LIGHT_TAB_MOD,
 		BESTCLIENT_LIGHT_TAB_VISUALS,
 		BESTCLIENT_LIGHT_TAB_TOOLS,
 		BESTCLIENT_LIGHT_TAB_INFO,
@@ -560,6 +563,8 @@ void CMenus::RenderSettingsBestClientLight(CUIRect MainView)
 			RenderSettingsBestClientLightConfigPresets(Content);
 		else if(Tab == BESTCLIENT_LIGHT_TAB_INFO)
 			RenderSettingsBestClientLightInfo(Content);
+		else if(Tab == BESTCLIENT_LIGHT_TAB_MOD)
+			RenderSettingsBestClientLightMod(Content);
 	};
 
 	// bestclient-light
@@ -641,7 +646,7 @@ void CMenus::RenderSettingsBestClientLightVisuals(CUIRect MainView)
 	const float RealHitboxColorHeight = g_Config.m_BclShowRealHitbox ? RealHitboxColorLineSize + RealHitboxColorLineSpacing : 0.0f;
 	const float VisualsQoLBlockHeight =
 		LineSize + MarginSmall +
-		36.0f * LineSize + RealHitboxColorLineSize + RealHitboxColorLineSpacing +
+		
 		RealHitboxColorHeight +
 		3.0f * LineSize;
 	CUIRect VisualsQoLBlock;
@@ -658,48 +663,6 @@ void CMenus::RenderSettingsBestClientLightVisuals(CUIRect MainView)
 	VisualsQoLBlock.HSplitTop(LineSize, &Label, &VisualsQoLBlock);
 	Ui()->DoLabel(&Label, BcLocalize("Visuals QoL"), HeadlineFontSize, TEXTALIGN_ML);
 	VisualsQoLBlock.HSplitTop(MarginSmall, nullptr, &VisualsQoLBlock);
-
-	DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_TcUnfreeze, BcLocalize("Laser unfreeze"), &g_Config.m_TcUnfreeze, &VisualsQoLBlock, LineSize);
-	VisualsQoLBlock.HSplitTop(LineSize, &Button, &VisualsQoLBlock);
-	Ui()->DoScrollbarOption(&g_Config.m_TcUnfreezeFov, &g_Config.m_TcUnfreezeFov, &Button, BcLocalize("Unfreeze: FOV"), 10, 360);
-	VisualsQoLBlock.HSplitTop(LineSize, &Button, &VisualsQoLBlock);
-	Ui()->DoScrollbarOption(&g_Config.m_TcUnfreezeRays, &g_Config.m_TcUnfreezeRays, &Button, BcLocalize("Unfreeze: rays"), 36, 720);
-	DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_TcUnfreezeOthers, BcLocalize("Unfreeze: other tees too"), &g_Config.m_TcUnfreezeOthers, &VisualsQoLBlock, LineSize);
-	DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_TcUnfreezeSwitch, BcLocalize("Unfreeze: take the laser"), &g_Config.m_TcUnfreezeSwitch, &VisualsQoLBlock, LineSize);
-	DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_TcAvoid, BcLocalize("Avoid freeze"), &g_Config.m_TcAvoid, &VisualsQoLBlock, LineSize);
-	VisualsQoLBlock.HSplitTop(LineSize, &Button, &VisualsQoLBlock);
-	Ui()->DoScrollbarOption(&g_Config.m_TcAvoidMove, &g_Config.m_TcAvoidMove, &Button, BcLocalize("Avoid: direction (0 off, 1 stop, 2 turn)"), 0, 2);
-	DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_TcAvoidJump, BcLocalize("Avoid: auto jump"), &g_Config.m_TcAvoidJump, &VisualsQoLBlock, LineSize);
-	DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_TcAvoidHook, BcLocalize("Avoid: auto hook"), &g_Config.m_TcAvoidHook, &VisualsQoLBlock, LineSize);
-	DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_TcAvoidPing, BcLocalize("Avoid: account for ping"), &g_Config.m_TcAvoidPing, &VisualsQoLBlock, LineSize);
-	VisualsQoLBlock.HSplitTop(LineSize, &Button, &VisualsQoLBlock);
-	Ui()->DoScrollbarOption(&g_Config.m_TcAvoidTicks, &g_Config.m_TcAvoidTicks, &Button, BcLocalize("Avoid: ticks ahead"), 2, 40);
-	DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_TcAvoidRelease, BcLocalize("Avoid: may release your hook"), &g_Config.m_TcAvoidRelease, &VisualsQoLBlock, LineSize);
-	DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_TcAvoidDeath, BcLocalize("Avoid: death tiles"), &g_Config.m_TcAvoidDeath, &VisualsQoLBlock, LineSize);
-	DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_TcAvoidHud, BcLocalize("Avoid: label on top"), &g_Config.m_TcAvoidHud, &VisualsQoLBlock, LineSize);
-	VisualsQoLBlock.HSplitTop(LineSize, &Button, &VisualsQoLBlock);
-	Ui()->DoScrollbarOption(&g_Config.m_TcAvoidReact, &g_Config.m_TcAvoidReact, &Button, BcLocalize("Avoid: react distance"), 1, 40);
-	VisualsQoLBlock.HSplitTop(LineSize, &Button, &VisualsQoLBlock);
-	Ui()->DoScrollbarOption(&g_Config.m_TcAvoidFov, &g_Config.m_TcAvoidFov, &Button, BcLocalize("Avoid: hook FOV"), 10, 360);
-	VisualsQoLBlock.HSplitTop(LineSize, &Button, &VisualsQoLBlock);
-	Ui()->DoScrollbarOption(&g_Config.m_TcAvoidHookDelay, &g_Config.m_TcAvoidHookDelay, &Button, BcLocalize("Avoid: hook pause"), 0, 50);
-	VisualsQoLBlock.HSplitTop(LineSize, &Button, &VisualsQoLBlock);
-	Ui()->DoScrollbarOption(&g_Config.m_TcAvoidHookHold, &g_Config.m_TcAvoidHookHold, &Button, BcLocalize("Avoid: hook max hold"), 2, 500);
-	VisualsQoLBlock.HSplitTop(LineSize, &Button, &VisualsQoLBlock);
-	Ui()->DoScrollbarOption(&g_Config.m_TcAvoidRays, &g_Config.m_TcAvoidRays, &Button, BcLocalize("Avoid: hook rays"), 8, 48);
-	VisualsQoLBlock.HSplitTop(LineSize, &Button, &VisualsQoLBlock);
-	Ui()->DoScrollbarOption(&g_Config.m_TcAvoidHookMin, &g_Config.m_TcAvoidHookMin, &Button, BcLocalize("Avoid: hook min hold"), 0, 20);
-	DoButton_CheckBoxAutoVMarginAndSet(&g_Config.m_TcAvoidKeepTee, BcLocalize("Avoid: don't touch hook on tees"), &g_Config.m_TcAvoidKeepTee, &VisualsQoLBlock, LineSize);
-	VisualsQoLBlock.HSplitTop(LineSize, &Button, &VisualsQoLBlock);
-	Ui()->DoScrollbarOption(&g_Config.m_TcAvoidMargin, &g_Config.m_TcAvoidMargin, &Button, BcLocalize("Avoid: hitbox margin"), 0, 14);
-	VisualsQoLBlock.HSplitTop(LineSize, &Button, &VisualsQoLBlock);
-	Ui()->DoScrollbarOption(&g_Config.m_TcAvoidHudSize, &g_Config.m_TcAvoidHudSize, &Button, BcLocalize("Avoid label: size"), 4, 20);
-	VisualsQoLBlock.HSplitTop(LineSize, &Button, &VisualsQoLBlock);
-	Ui()->DoScrollbarOption(&g_Config.m_TcAvoidHudX, &g_Config.m_TcAvoidHudX, &Button, BcLocalize("Avoid label: X"), 0, 100);
-	VisualsQoLBlock.HSplitTop(LineSize, &Button, &VisualsQoLBlock);
-	Ui()->DoScrollbarOption(&g_Config.m_TcAvoidHudY, &g_Config.m_TcAvoidHudY, &Button, BcLocalize("Avoid label: Y"), 0, 100);
-	static CButtonContainer s_AvoidHudColorButton;
-	DoLine_ColorPicker(&s_AvoidHudColorButton, RealHitboxColorLineSize, 13.0f, RealHitboxColorLineSpacing, &VisualsQoLBlock, BcLocalize("Avoid label: color"), &g_Config.m_TcAvoidHudColor, color_cast<ColorRGBA>(ColorHSLA(DefaultConfig::TcAvoidHudColor)), false);
 
 	VisualsQoLBlock.HSplitTop(LineSize, &Button, &VisualsQoLBlock);
 	BcMenuBadges::DrawNew(Graphics(), Ui(), TextRender(), &Button, MarginSmall);

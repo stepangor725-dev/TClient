@@ -54,6 +54,8 @@ public:
 	bool LoadConfigurationFromClipboard();
 	bool SaveConfigurationToFile();
 	void SaveConfigurationToClipboard();
+	// adds the buttons of the mod to a layout that doesn't have them yet
+	bool AddModButtons();
 
 	EDirectTouchIngameMode DirectTouchIngame() const { return m_DirectTouchIngame; }
 	void SetDirectTouchIngame(EDirectTouchIngameMode DirectTouchIngame)

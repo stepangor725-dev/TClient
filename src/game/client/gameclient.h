@@ -87,6 +87,7 @@
 #include "components/freezebars.h"
 #include "components/ghost.h"
 #include "components/hud.h"
+#include "components/mod_overlay.h"
 #include "components/important_alert.h"
 #include "components/infomessages.h"
 #include "components/items.h"
@@ -231,6 +232,8 @@ public:
 	CCountryFlags m_CountryFlags;
 	CFlow m_Flow;
 	CHud m_Hud;
+	CModBackdrop m_ModBackdrop;
+	CModHud m_ModHud;
 	CBestClientLight m_BestClientLight; // bestclient-light
 	CBcConfigPresets m_BcConfigPresets; // bestclient-light
 	CEgoTilesPrediction m_EgoTilesPrediction; // bestclient-light

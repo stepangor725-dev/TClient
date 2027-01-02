@@ -148,6 +148,7 @@ void CGameClient::OnConsoleInit()
 					      &m_BgDraw, // TClient
 					      &m_Particles.m_RenderTrail,
 					      &m_Particles.m_RenderTrailExtra,
+					      &m_ModBackdrop, // mod
 					      &m_Items,
 					      &m_Trails, // TClient
 					      &m_Ghost,
@@ -191,6 +192,7 @@ void CGameClient::OnConsoleInit()
 					      &m_ShowPoints, // bestclient-light
 					      &m_ClientIndicator, // bestclient-light
 					      &m_Hud,
+					      &m_ModHud, // mod
 					      &m_Minimap, // bestclient-light
 					      &m_ActivityHud, // bestclient-light
 					      &m_BestClientLight, // bestclient-light

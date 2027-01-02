@@ -1002,6 +1002,7 @@ private:
 	// bestclient-light
 	void RenderSettingsBestClientLightInfo(CUIRect MainView); // bestclient-light
 	void RenderSettingsBestClientLightConfigPresets(CUIRect MainView); // bestclient-light
+	void RenderSettingsBestClientLightMod(CUIRect MainView);
 	void RenderPopupStylePicker(CUIRect Box); // bestclient-light
 	void RenderPopupSettingsTransfer(CUIRect Box); // bestclient-light
 	void FinishWelcomeToStylePicker(); // bestclient-light

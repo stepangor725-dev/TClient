@@ -24,9 +24,17 @@ static CAvoidArea AreaAt(const CCollision *pCollision, vec2 Pos)
 		pCollision->GetPureMapIndex(Pos + vec2(Death, Death))};
 }
 
-static bool IsBadArea(const CCollision *pCollision, const CAvoidArea &Area)
+enum
+{
+	AREA_FREEZE = 1,
+	AREA_DEEP = 2, // freeze an unfreeze tile does not end
+	AREA_DEATH = 4,
+};
+
+static int BadKinds(const CCollision *pCollision, const CAvoidArea &Area)
 {
 	const int Width = pCollision->GetWidth();
+	int Kinds = 0;
 	for(int Box = 0; Box < (g_Config.m_TcAvoidDeath ? 2 : 1); Box++)
 	{
 		const int First = Area[Box * 2];
@@ -36,12 +44,87 @@ static bool IsBadArea(const CCollision *pCollision, const CAvoidArea &Area)
 		{
 			for(const int Tile : {pCollision->GetTileIndex(Index), pCollision->GetFrontTileIndex(Index)})
 			{
-				if(Box == 0 ? (Tile == TILE_FREEZE || Tile == TILE_DFREEZE || Tile == TILE_LFREEZE) : Tile == TILE_DEATH)
-					return true;
+				if(Box == 1)
+					Kinds |= Tile == TILE_DEATH ? AREA_DEATH : 0;
+				else if(Tile == TILE_FREEZE)
+					Kinds |= AREA_FREEZE;
+				else if(Tile == TILE_DFREEZE || Tile == TILE_LFREEZE)
+					Kinds |= AREA_DEEP;
 			}
 		}
 	}
-	return false;
+	return Kinds;
+}
+
+static bool IsBadArea(const CCollision *pCollision, const CAvoidArea &Area)
+{
+	return BadKinds(pCollision, Area) != 0;
+}
+
+static bool IsUnfreeze(const CCollision *pCollision, vec2 Pos)
+{
+	const int Index = pCollision->GetPureMapIndex(Pos);
+	return pCollision->GetTileIndex(Index) == TILE_UNFREEZE || pCollision->GetFrontTileIndex(Index) == TILE_UNFREEZE;
+}
+
+static bool OnGround(CCollision *pCollision, vec2 Pos)
+{
+	const float Half = CCharacterCore::PhysicalSize() / 2.0f;
+	return pCollision->CheckPoint(Pos.x + Half, Pos.y + Half + 5) || pCollision->CheckPoint(Pos.x - Half, Pos.y + Half + 5);
+}
+
+// where does the player's input alone lead?
+CAvoid::EOutcome CAvoid::Follow(const CCharacterCore &From, const CNetObj_PlayerInput &Input)
+{
+	CCharacterCore Core = From;
+	CNetObj_PlayerInput Current = Input;
+	bool Air = !OnGround(m_pCollision, Core.m_Pos);
+	bool Frozen = false;
+	for(int Tick = 0; Tick < FOLLOW_TICKS; Tick++)
+	{
+		const vec2 Previous = Core.m_Pos;
+		Core.m_Input = Current;
+		Core.Tick(true);
+		Core.Move();
+		Core.Quantize();
+
+		const int Steps = (int)(distance(Previous, Core.m_Pos) / 4.0f) + 1;
+		for(int Step = 1; Step <= Steps; Step++)
+		{
+			const vec2 Pos = mix(Previous, Core.m_Pos, Step / (float)Steps);
+			const int Kinds = BadKinds(m_pCollision, AreaAt(m_pCollision, Pos));
+			if(Kinds & (AREA_DEATH | AREA_DEEP))
+				return EOutcome::OPEN;
+			if(Kinds && !Frozen)
+			{
+				// a frozen tee only flies on
+				Frozen = true;
+				Current.m_Direction = 0;
+				Current.m_Jump = 0;
+				Current.m_Hook = 0;
+			}
+			if(Frozen && IsUnfreeze(m_pCollision, Pos))
+				return EOutcome::UNFREEZE;
+		}
+
+		if(!Frozen)
+		{
+			if(!OnGround(m_pCollision, Core.m_Pos))
+				Air = true;
+			else if(Air)
+				// safe ground counts if the keys can keep the tee alive there
+			{
+				// the keys alone have to be enough there, going on or stopping
+				CNetObj_PlayerInput Stop = Input;
+				Stop.m_Direction = 0;
+				Stop.m_Jump = 0;
+				CCharacterCore GoOn = Core;
+				CCharacterCore Stay = Core;
+				return Sim(GoOn, Input, STAND_TICKS) >= STAND_TICKS || Sim(Stay, Stop, STAND_TICKS) >= STAND_TICKS ? EOutcome::LANDS : EOutcome::OPEN;
+			}
+		}
+	}
+	return EOutcome::OPEN;
 }
 
 // runs Core with Input held, returns the number of ticks it stays out of bad tiles
@@ -135,6 +218,26 @@ bool CAvoid::CanRecover(const CCharacterCore &From, const CNetObj_PlayerInput &I
 	return Survives(Core, Input, -1, m_Segments);
 }
 
+// is there a tee where a hook from here goes?
+bool CAvoid::TeeOnWay(const SEnv &Env, vec2 From, vec2 Dir, float Length, float Radius, float Cone) const
+{
+	for(int i = 0; i < Env.m_NumTees; i++)
+	{
+		const vec2 Rel = Env.m_pTees[i] - From;
+		const float Along = dot(Rel, Dir);
+		if(Along < 0.0f || Along > Length)
+			continue;
+		// within Radius of the ray or within the cone
+		const float Off = distance(Rel, Dir * Along);
+		if(Off > Radius && Off > Along * Cone)
+			continue;
+		vec2 Hit, Before;
+		if(!m_pCollision->IntersectLine(From, Env.m_pTees[i], &Hit, &Before))
+			return true;
+	}
+	return false;
+}
+
 // is the player's hook on another tee, or about to reach one?
 bool CAvoid::HooksTee(const SEnv &Env, const CNetObj_PlayerInput &Input) const
 {
@@ -150,25 +253,15 @@ bool CAvoid::HooksTee(const SEnv &Env, const CNetObj_PlayerInput &Input) const
 	const vec2 Dir = Flying ? Char.m_HookDir : normalize(vec2(Input.m_TargetX, Input.m_TargetY));
 	const vec2 From = Flying ? Char.m_HookPos : Char.m_Pos;
 	const float Length = Char.m_Tuning.m_HookLength - (Flying ? distance(Char.m_Pos, Char.m_HookPos) : 0.0f);
-	for(int i = 0; i < Env.m_NumTees; i++)
-	{
-		const vec2 Rel = Env.m_pTees[i] - From;
-		const float Along = dot(Rel, Dir);
-		if(Along < 0.0f || Along > Length)
-			continue;
-		// a bit wider than the tee, they move while the hook flies
-		if(distance(Rel, Dir * Along) > CCharacterCore::PhysicalSize() + 8.0f)
-			continue;
-		vec2 Hit, Before;
-		if(!m_pCollision->IntersectLine(From, Env.m_pTees[i], &Hit, &Before))
-			return true;
-	}
-	return false;
+	// wide: they move, and aiming on a touch screen is rough (about 20 degrees)
+	const float Size = CCharacterCore::PhysicalSize();
+	return TeeOnWay(Env, From, Dir, Length, Size + (Flying ? 28.0f : 8.0f), Flying ? 0.0f : 0.36f);
 }
 
 bool CAvoid::Run(const SEnv &Env, CNetObj_PlayerInput &Input)
 {
 	m_pCollision = Env.m_pCollision;
+	m_Doomed = false;
 	if(Env.m_pChar->m_IsInFreeze || IsBadArea(m_pCollision, AreaAt(m_pCollision, Env.m_pChar->m_Pos)))
 	{
 		m_Holding = false;
@@ -187,6 +280,17 @@ bool CAvoid::Run(const SEnv &Env, CNetObj_PlayerInput &Input)
 			m_ReleaseTick = Now;
 		m_Holding = false;
 	};
+	const bool Pressed = Wanted.m_Hook && !m_UserHook;
+	m_UserHook = Wanted.m_Hook;
+	// the player hooks at a tee while avoid's hook is out: let go for one tick,
+	// otherwise his hook would never be thrown
+	if(Pressed && m_Holding && Env.m_pChar->m_HookState != HOOK_IDLE && g_Config.m_TcAvoidKeepTee &&
+		TeeOnWay(Env, Env.m_pChar->m_Pos, normalize(vec2(Wanted.m_TargetX, Wanted.m_TargetY)), Env.m_pChar->m_Tuning.m_HookLength, CCharacterCore::PhysicalSize() + 8.0f, 0.36f))
+	{
+		Release();
+		Input.m_Hook = 0;
+		return true;
+	}
 	if(Wanted.m_Hook || !g_Config.m_TcAvoidHook || Now - m_ThrowTick >= g_Config.m_TcAvoidHookHold)
 		Release();
 
@@ -260,6 +364,9 @@ bool CAvoid::Run(const SEnv &Env, CNetObj_PlayerInput &Input)
 			if(Offset > HalfFov + 0.001f)
 				break;
 			const vec2 Target = direction(Aim + (i % 2 ? Offset : -Offset)) * 256.0f;
+			// a hook that ends up on another tee doesn't save and gets in their way
+			if(TeeOnWay(Env, Own.m_Pos, normalize(Target), Own.m_Tuning.m_HookLength, CCharacterCore::PhysicalSize() + 8.0f, 0.0f))
+				continue;
 			CNetObj_PlayerInput Hook = Wanted;
 			Hook.m_Hook = 1;
 			Hook.m_TargetX = (int)Target.x;
@@ -271,6 +378,16 @@ bool CAvoid::Run(const SEnv &Env, CNetObj_PlayerInput &Input)
 	const bool Hooks = g_Config.m_TcAvoidHook && !OnTee;
 	if(Hooks)
 		AddHooks(12);
+
+	// on the way into an unfreeze or onto safe ground there is nothing to hook for
+	m_Budget = g_Config.m_TcAvoidBudget;
+	const EOutcome Outcome = Follow(Own, Wanted);
+	if(Outcome == EOutcome::UNFREEZE)
+	{
+		Release();
+		return false;
+	}
+	const bool Lands = Outcome == EOutcome::LANDS;
 
 	const auto &&Hold = [&]() {
 		CNetObj_PlayerInput Keep = Wanted;
@@ -287,8 +404,8 @@ bool CAvoid::Run(const SEnv &Env, CNetObj_PlayerInput &Input)
 	{
 		// let go only once there is no need for a new hook soon: the player is safe
 		// for a long while, or has swung past the anchor on the way where he steers
-		bool Done = false;
-		if(Now - m_ThrowTick >= g_Config.m_TcAvoidHookMin)
+		bool Done = Lands;
+		if(!Done && Now - m_ThrowTick >= g_Config.m_TcAvoidHookMin)
 		{
 			CCharacterCore Alone = Own;
 			m_Budget = g_Config.m_TcAvoidBudget;
@@ -317,6 +434,8 @@ bool CAvoid::Run(const SEnv &Env, CNetObj_PlayerInput &Input)
 			if(Sim(Kept, Hold(), Horizon) > Sim(Freed, Wanted, Horizon) + 2)
 			{
 				Input = Hold();
+				CCharacterCore Check = Own;
+				m_Doomed = Sim(Check, Hold(), Horizon) < Horizon;
 				return true;
 			}
 		}
@@ -347,7 +466,7 @@ bool CAvoid::Run(const SEnv &Env, CNetObj_PlayerInput &Input)
 		return true;
 	}
 
-	const bool MayThrow = Hooks && !(Wanted.m_Fire & 1) && !m_Holding &&
+	const bool MayThrow = Hooks && !Lands && !(Wanted.m_Fire & 1) && !m_Holding &&
 			      Now - m_ReleaseTick >= g_Config.m_TcAvoidHookDelay && Own.m_HookState == HOOK_IDLE;
 	if(MayThrow)
 	{
@@ -431,6 +550,7 @@ bool CAvoid::Run(const SEnv &Env, CNetObj_PlayerInput &Input)
 			BestAct = i;
 		}
 	}
+	m_Doomed = std::max(Best, Wait) < Horizon;
 	if(BestAct >= 0 && Best > Wait + 2)
 	{
 		const CNetObj_PlayerInput &Chosen = m_aActs[BestAct].m_Input;

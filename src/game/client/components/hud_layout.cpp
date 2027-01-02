@@ -227,7 +227,8 @@ SModuleLayout DynamicDefaultLayout(EModule Module, float HudWidth, float HudHeig
 			PadX * 2.0f + TextSlot + VisualGap + VisualW + ArtSize + CoverGap));
 		const float WindowW = std::max(1.0f, (float)g_Config.m_GfxScreenWidth);
 		Layout.m_X = HudWidth * 0.5f - CompactW * 0.5f + HudWidth / WindowW * 2.5f;
-		Layout.m_Y = 0.0f;
+		// below the title box
+		Layout.m_Y = g_Config.m_TcHudWatermark ? 12.0f : 0.0f;
 		break;
 	}
 	default:

@@ -1321,6 +1321,12 @@ set(EXPECTED_DATA
   assets/entities/comfort/ddnet.png
   assets/entities/license.txt
   assets/game/game_06.png
+  assets/game/gold.png
+  assets/game/neon.png
+  assets/game/sakura.png
+  assets/particles/gold.png
+  assets/particles/neon.png
+  assets/particles/sakura.png
   audio/foley_body_impact-01.wv
   audio/foley_body_impact-02.wv
   audio/foley_body_impact-03.wv
@@ -3038,6 +3044,9 @@ if(CLIENT)
     components/console.h
     components/avoid.cpp
     components/avoid.h
+    components/menus_mod.cpp
+    components/mod_overlay.cpp
+    components/mod_overlay.h
     components/unfreeze.cpp
     components/unfreeze.h
     components/controls.cpp

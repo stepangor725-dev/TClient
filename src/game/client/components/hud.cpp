@@ -237,7 +237,8 @@ void CHud::RenderGameTimer()
 		}
 		// bestclient-light
 		m_GameTimerText.Update(TextRender(), aBuf, FontSize);
-		m_GameTimerText.Render(TextRender(), vec2(Half - w / 2.0f, 2.0f), Color);
+		// below the title box
+		m_GameTimerText.Render(TextRender(), vec2(Half - w / 2.0f, g_Config.m_TcHudWatermark ? 13.0f : 2.0f), Color);
 		// bestclient-light
 	}
 }
@@ -2469,19 +2470,6 @@ void CHud::OnRender()
 			return;
 		}
 		// bestclient-light
-
-		if(g_Config.m_TcAvoidHud)
-		{
-			char aText[96];
-			str_format(aText, sizeof(aText), "%s %s", g_Config.m_TcAvoidHudText, g_Config.m_TcAvoid ? "ON" : "OFF");
-			const float FontSize = g_Config.m_TcAvoidHudSize;
-			const float Width = TextRender()->TextWidth(FontSize, aText);
-			ColorRGBA Color = color_cast<ColorRGBA>(ColorHSLA(g_Config.m_TcAvoidHudColor));
-			Color.a = g_Config.m_TcAvoid ? 1.0f : 0.5f;
-			TextRender()->TextColor(Color);
-			TextRender()->Text((m_Width - Width) * g_Config.m_TcAvoidHudX / 100.0f, (m_Height - FontSize) * g_Config.m_TcAvoidHudY / 100.0f, FontSize, aText);
-			TextRender()->TextColor(TextRender()->DefaultTextColor());
-		}
 
 		if(GameClient()->m_Snap.m_pLocalCharacter && !GameClient()->m_Snap.m_SpecInfo.m_Active && !(GameClient()->m_Snap.m_pGameInfoObj->m_GameStateFlags & GAMESTATEFLAG_GAMEOVER))
 		{

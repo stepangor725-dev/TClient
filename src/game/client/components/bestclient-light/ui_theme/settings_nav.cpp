@@ -30,6 +30,7 @@ static constexpr int BC_TAB_VISUALS = 0;
 static constexpr int BC_TAB_TOOLS = 1;
 static constexpr int BC_TAB_CONFIGS = 2;
 static constexpr int BC_TAB_INFO = 3;
+static constexpr int BC_TAB_MOD = 4;
 static constexpr int BC_HIDE_BIT_VISUALS = 0;
 static constexpr int BC_HIDE_BIT_TOOLS = 1;
 
@@ -55,6 +56,7 @@ static const int s_aTclientLeaves[] = {
 	SETTINGS_NAV_LEAF_TC_INFO,
 };
 static const int s_aBestclientLightLeaves[] = {
+	SETTINGS_NAV_LEAF_BC_MOD,
 	SETTINGS_NAV_LEAF_BC_VISUALS,
 	SETTINGS_NAV_LEAF_BC_TOOLS,
 	SETTINGS_NAV_LEAF_BC_INFO,
@@ -159,6 +161,10 @@ SSettingsLeafTarget LeafTarget(int Leaf)
 		Target.m_SettingsPage = CMenus::SETTINGS_BESTCLIENT_LIGHT;
 		Target.m_BestClientLightTab = BC_TAB_CONFIGS;
 		break;
+	case SETTINGS_NAV_LEAF_BC_MOD:
+		Target.m_SettingsPage = CMenus::SETTINGS_BESTCLIENT_LIGHT;
+		Target.m_BestClientLightTab = BC_TAB_MOD;
+		break;
 	case SETTINGS_NAV_LEAF_BC_INFO:
 		Target.m_SettingsPage = CMenus::SETTINGS_BESTCLIENT_LIGHT;
 		Target.m_BestClientLightTab = BC_TAB_INFO;
@@ -174,7 +180,7 @@ int GroupForLeaf(int Leaf)
 {
 	if(Leaf >= SETTINGS_NAV_LEAF_TC_SETTINGS && Leaf <= SETTINGS_NAV_LEAF_TC_CONFIGS)
 		return SETTINGS_NAV_GROUP_TCLIENT;
-	if(Leaf >= SETTINGS_NAV_LEAF_BC_VISUALS && Leaf <= SETTINGS_NAV_LEAF_BC_INFO)
+	if(Leaf >= SETTINGS_NAV_LEAF_BC_VISUALS && Leaf <= SETTINGS_NAV_LEAF_BC_MOD)
 		return SETTINGS_NAV_GROUP_BESTCLIENT_LIGHT;
 	return SETTINGS_NAV_GROUP_DDNET;
 }
@@ -226,6 +232,7 @@ int LeafFromState(int SettingsPage, int TClientTab, int BestClientLightTab)
 		case BC_TAB_TOOLS: return SETTINGS_NAV_LEAF_BC_TOOLS;
 		case BC_TAB_CONFIGS: return SETTINGS_NAV_LEAF_BC_TOOLS;
 		case BC_TAB_INFO: return SETTINGS_NAV_LEAF_BC_INFO;
+		case BC_TAB_MOD: return SETTINGS_NAV_LEAF_BC_MOD;
 		default: return SETTINGS_NAV_LEAF_BC_VISUALS;
 		}
 	default:
@@ -393,6 +400,7 @@ void CMenus::RenderSettingsNavNewStyle(CUIRect &TabBar)
 		case SETTINGS_NAV_LEAF_BC_TOOLS: return BcLocalize("Tools");
 		case SETTINGS_NAV_LEAF_BC_CONFIGS: return BcLocalize("Configs");
 		case SETTINGS_NAV_LEAF_BC_INFO: return BcLocalize("Info");
+		case SETTINGS_NAV_LEAF_BC_MOD: return "Avoid Mod";
 		default: return "";
 		}
 	};

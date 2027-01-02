@@ -42,6 +42,10 @@ void CControls::OnReset()
 	std::fill(std::begin(m_aAmmoCount), std::end(m_aAmmoCount), 0);
 
 	m_LastSendTime = 0;
+	// never drive on after a reconnect or a new map
+	g_Config.m_TcAuto = 0;
+	m_AutoMode = 0;
+	m_aNotice[0] = '\0';
 }
 
 void CControls::ResetInput(int Dummy)
@@ -226,8 +230,81 @@ bool CControls::Avoid(CNetObj_PlayerInput &Input)
 	return Avoider.Run(Env, Input);
 }
 
+void CControls::Notice(const char *pText)
+{
+	str_copy(m_aNotice, pText);
+	m_NoticeEnd = time_get() + time_freq() * 3;
+	GameClient()->m_Chat.Echo(pText);
+}
+
+void CControls::StopAuto(const char *pNotice)
+{
+	g_Config.m_TcAuto = 0;
+	m_AutoMode = 0;
+	Notice(pNotice);
+}
+
+bool CControls::AutoDrive(CNetObj_PlayerInput &Input)
+{
+	const int Dummy = g_Config.m_ClDummy;
+	if(!GameClient()->m_Snap.m_pLocalCharacter || GameClient()->m_Snap.m_SpecInfo.m_Active)
+		return false;
+	const CCharacterCore &Char = GameClient()->m_aClients[GameClient()->m_Snap.m_LocalClientId].m_RegularPredicted;
+	const int Now = Client()->PredGameTick(Dummy);
+
+	if(m_AutoMode != g_Config.m_TcAuto)
+	{
+		m_AutoMode = g_Config.m_TcAuto;
+		m_AutoKeysUp = false;
+		m_AutoAnchorX = m_AutoBestX = Char.m_Pos.x;
+		m_AutoProgressTick = Now;
+		Notice(m_AutoMode == 1 ? "Держу позицию. Нажми любую кнопку, чтобы взять управление" : "Веду сам. Нажми любую кнопку, чтобы взять управление");
+	}
+	if(GameClient()->m_aClients[GameClient()->m_Snap.m_LocalClientId].m_FreezeEnd != 0)
+	{
+		StopAuto("Заморозило. Управление твоё");
+		return false;
+	}
+
+	const bool Pressing = m_aInputData[Dummy].m_Direction || m_aInputData[Dummy].m_Jump || m_aInputData[Dummy].m_Hook;
+	if(!Pressing)
+		m_AutoKeysUp = true;
+	else if(m_AutoKeysUp)
+	{
+		StopAuto("Управление твоё");
+		return false;
+	}
+
+	Input.m_Hook = 0;
+	Input.m_Jump = 0;
+	if(m_AutoMode == 1)
+	{
+		const float Off = Char.m_Pos.x - m_AutoAnchorX;
+		Input.m_Direction = Off > 24.0f ? -1 : (Off < -24.0f ? 1 : 0);
+		return true;
+	}
+
+	Input.m_Direction = m_AutoMode == 2 ? -1 : 1;
+	if((Char.m_Pos.x - m_AutoBestX) * Input.m_Direction > 32.0f)
+	{
+		m_AutoBestX = Char.m_Pos.x;
+		m_AutoProgressTick = Now;
+	}
+	else if(Now - m_AutoProgressTick > 4 * Client()->GameTickSpeed())
+	{
+		StopAuto("Дальше не пройти. Бери управление");
+		return false;
+	}
+	// jump over what is in the way
+	const float Ahead = Char.m_Pos.x + Input.m_Direction * 30.0f;
+	if(Collision()->CheckPoint(Ahead, Char.m_Pos.y) || Collision()->CheckPoint(Ahead, Char.m_Pos.y + 12.0f))
+		Input.m_Jump = (Now / 10) % 2;
+	return true;
+}
+
 bool CControls::Unfreeze(CNetObj_PlayerInput &Output)
 {
+	static constexpr int AVOID_AHEAD = 40; // ticks, covers avoid's look ahead
 	const int Dummy = g_Config.m_ClDummy;
 	// not while the player holds fire himself
 	if(!GameClient()->m_Snap.m_pLocalCharacter || GameClient()->m_Snap.m_SpecInfo.m_Active || (m_aInputData[Dummy].m_Fire & 1))
@@ -260,6 +337,14 @@ bool CControls::Unfreeze(CNetObj_PlayerInput &Output)
 	Env.m_pSwitchers = &GameClient()->m_PredictedWorld.m_Core.m_vSwitchers;
 	Env.m_pTees = aTees.data();
 	Env.m_NumTees = NumTees;
+	if(g_Config.m_TcAvoid || g_Config.m_TcAuto)
+	{
+		// the laser is for when avoid has no way left
+		Env.m_ForSelf = m_aAvoid[Dummy].Doomed();
+		Env.m_Ahead = AVOID_AHEAD;
+	}
+	else
+		Env.m_Ahead = g_Config.m_TcUnfreezeAhead;
 
 	vec2 Target;
 	if(!m_Unfreeze.Aim(Env, Output, Target))
@@ -478,7 +563,15 @@ int CControls::SnapInput(int *pData)
 
 	// avoid works on a copy, so held keys stay as the player set them
 	CNetObj_PlayerInput Output = m_aInputData[g_Config.m_ClDummy];
-	const bool Avoiding = g_Config.m_TcAvoid && (Output.m_PlayerFlags & PLAYERFLAG_PLAYING) && Avoid(Output);
+	const bool Playing = Output.m_PlayerFlags & PLAYERFLAG_PLAYING;
+	const bool Auto = g_Config.m_TcAuto != 0 && Playing && AutoDrive(Output);
+	if(!g_Config.m_TcAuto)
+		m_AutoMode = 0;
+	// driving itself needs avoid even when it is switched off
+	const bool Changed = (g_Config.m_TcAvoid || Auto) && Playing && Avoid(Output);
+	if(Auto && m_aAvoid[g_Config.m_ClDummy].Doomed())
+		StopAuto("Не удержу! Бери управление");
+	const bool Avoiding = Changed || Auto;
 	const bool Shooting = g_Config.m_TcUnfreeze && (Output.m_PlayerFlags & PLAYERFLAG_PLAYING) && Unfreeze(Output);
 	// the weapon switch for a shot goes out at once
 	Send = Send || Shooting || Output.m_WantedWeapon != m_aLastData[g_Config.m_ClDummy].m_WantedWeapon;
@@ -486,7 +579,7 @@ int CControls::SnapInput(int *pData)
 	Send = Send || Avoiding || m_aAvoiding[g_Config.m_ClDummy];
 	m_aAvoiding[g_Config.m_ClDummy] = Avoiding;
 	m_aAvoidOutput[g_Config.m_ClDummy] = Output;
-	if(!g_Config.m_TcAvoid)
+	if(!g_Config.m_TcAvoid && !Auto)
 		m_aAvoid[g_Config.m_ClDummy].Reset();
 
 	// copy and return size
@@ -652,7 +745,7 @@ float CControls::GetMaxMouseDistance() const
 
 bool CControls::UsesAvoidOutput(int Dummy) const
 {
-	return g_Config.m_TcAvoid && Dummy == g_Config.m_ClDummy && m_aAvoiding[Dummy] &&
+	return (g_Config.m_TcAvoid || g_Config.m_TcAuto) && Dummy == g_Config.m_ClDummy && m_aAvoiding[Dummy] &&
 	       (m_aInputData[Dummy].m_PlayerFlags & PLAYERFLAG_PLAYING);
 }
 

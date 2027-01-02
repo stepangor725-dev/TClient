@@ -40,20 +40,22 @@ jobs:
 
     - name: Build Android app
       env:
-        TW_KEY_NAME: /home/runner/DDNet.jks
-        TW_KEY_ALIAS: DDNet-Key
+        # the same key for every build, so a new APK installs over the old one
+        TW_KEY_NAME: ${{ github.workspace }}/scripts/android/mod/bcavoid.jks
+        TW_KEY_ALIAS: bcavoid
+        TW_KEY_PW: bcavoid-sideload
       run: |
-        export TW_KEY_PW="$(openssl rand -base64 32)"
-        keytool -genkey -v -keystore "$TW_KEY_NAME" -keyalg RSA -keysize 2048 -validity 10000 -alias "$TW_KEY_ALIAS" -storepass "$TW_KEY_PW" -dname "CN=DDNet CI, OU=DDNet, O=DDNet"
+        # Android only updates to an equal or higher version code
+        export TW_VERSION_CODE="$((100000 + GITHUB_RUN_NUMBER))"
         export ANDROID_HOME="/home/runner/Android/Sdk"
         unset ANDROID_SDK_ROOT
         export PATH=/home/runner/cmake/bin:$PATH
-        bash scripts/android/cmake_android.sh arm64 BCAvoid org.ddnet.bclavoid Release build-android
+        bash scripts/android/cmake_android.sh arm64 BCAvoid2 org.ddnet.bclavoid2 Release build-android
         mkdir artifacts
-        mv build-android/BCAvoid.apk artifacts
+        mv build-android/BCAvoid2.apk artifacts
 
     - name: Upload Artifacts
       uses: actions/upload-artifact@v6
       with:
-        name: bclight-avoid-apk
+        name: bclight-avoid2-apk
         path: artifacts

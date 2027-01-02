@@ -28,6 +28,8 @@ public:
 		const std::vector<SSwitchers> *m_pSwitchers = nullptr;
 		const STee *m_pTees = nullptr; // other tees, assumed to stay where they are
 		int m_NumTees = 0;
+		bool m_ForSelf = true; // false while something else keeps the own tee safe
+		int m_Ahead = MAX_TICKS; // only save the own tee when it freezes this soon
 	};
 
 	// Input is what gets sent this tick. Returns whether shooting now helps,
@@ -43,6 +45,8 @@ private:
 		std::array<vec2, MAX_TICKS> m_aPos;
 		std::array<bool, MAX_TICKS> m_aWaiting; // frozen and out of the freeze tiles
 		int m_Ticks = 0;
+		// first tick in the freeze, -1 if it never gets there or gets out by itself
+		int m_FreezeTick = -1;
 	};
 
 	void PredictOwn(const SEnv &Env, const CNetObj_PlayerInput &Input, int Ticks, SPath &Path) const;

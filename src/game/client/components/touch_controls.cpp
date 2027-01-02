@@ -938,6 +938,39 @@ void CTouchControls::SaveConfigurationToClipboard()
 	Input()->SetClipboardText(ConfigurationString.c_str());
 }
 
+bool CTouchControls::AddModButtons()
+{
+	CJsonStringWriter Writer;
+	WriteConfiguration(&Writer);
+	std::string Config = Writer.GetOutputString();
+	// the buttons are the last array of the file
+	const size_t End = Config.rfind(']');
+	if(End == std::string::npos)
+		return false;
+
+	std::string Buttons;
+	const char *apButtons[][3] = {
+		{"458333", "Avoid", "toggle tc_avoid 0 1"},
+		{"550000", "Hold", "toggle tc_auto 1 0"},
+		{"641666", "< Auto", "toggle tc_auto 2 0"},
+		{"733333", "Auto >", "toggle tc_auto 3 0"}};
+	for(const auto &apButton : apButtons)
+	{
+		if(Config.find(apButton[2]) != std::string::npos)
+			continue;
+		char aButton[512];
+		str_format(aButton, sizeof(aButton),
+			"%s{\"x\":%s,\"y\":133333,\"w\":83333,\"h\":66667,\"shape\":\"rect\",\"visibilities\":[\"ingame\"],"
+			"\"behavior\":{\"type\":\"bind\",\"label\":\"%s\",\"label-type\":\"plain\",\"command\":\"%s\"}}",
+			!Buttons.empty() || !m_vTouchButtons.empty() ? "," : "", apButton[0], apButton[1], apButton[2]);
+		Buttons += aButton;
+	}
+	if(Buttons.empty())
+		return true;
+	Config.insert(End, Buttons);
+	return ParseConfiguration(Config.c_str(), Config.size()) && SaveConfigurationToFile();
+}
+
 void CTouchControls::InitVisibilityFunctions()
 {
 	m_aVisibilityFunctions[(int)EButtonVisibility::INGAME].m_pId = "ingame";

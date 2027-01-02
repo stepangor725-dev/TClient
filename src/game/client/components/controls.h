@@ -69,6 +69,17 @@ public:
 	bool Unfreeze(CNetObj_PlayerInput &Output);
 	CUnfreeze m_Unfreeze;
 	int m_aShotTick[NUM_DUMMIES] = {};
+	// hold position or travel until the player takes over, true while it does
+	bool AutoDrive(CNetObj_PlayerInput &Input);
+	void StopAuto(const char *pNotice);
+	void Notice(const char *pText);
+	char m_aNotice[128] = "";
+	int64_t m_NoticeEnd = 0;
+	int m_AutoMode = 0;
+	bool m_AutoKeysUp = false; // the keys were let go since the start
+	float m_AutoAnchorX = 0.0f;
+	float m_AutoBestX = 0.0f;
+	int m_AutoProgressTick = 0;
 	void ClampMousePos();
 	void ResetInput(int Dummy);
 	bool CheckNewInput();

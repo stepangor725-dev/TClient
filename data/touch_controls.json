@@ -21,6 +21,54 @@
 			}
 		},
 		{
+			"x": 550000,
+			"y": 133333,
+			"w": 83333,
+			"h": 66667,
+			"shape": "rect",
+			"visibilities": [
+				"ingame"
+			],
+			"behavior": {
+				"type": "bind",
+				"label": "Hold",
+				"label-type": "plain",
+				"command": "toggle tc_auto 1 0"
+			}
+		},
+		{
+			"x": 641666,
+			"y": 133333,
+			"w": 83333,
+			"h": 66667,
+			"shape": "rect",
+			"visibilities": [
+				"ingame"
+			],
+			"behavior": {
+				"type": "bind",
+				"label": "< Auto",
+				"label-type": "plain",
+				"command": "toggle tc_auto 2 0"
+			}
+		},
+		{
+			"x": 733333,
+			"y": 133333,
+			"w": 83333,
+			"h": 66667,
+			"shape": "rect",
+			"visibilities": [
+				"ingame"
+			],
+			"behavior": {
+				"type": "bind",
+				"label": "Auto >",
+				"label-type": "plain",
+				"command": "toggle tc_auto 3 0"
+			}
+		},
+		{
 			"x": 0,
 			"y": 833333,
 			"w": 200000,

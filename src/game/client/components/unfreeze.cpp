@@ -36,6 +36,8 @@ void CUnfreeze::PredictOwn(const SEnv &Env, const CNetObj_PlayerInput &Input, in
 	Path.m_Ticks = std::min(Ticks, MAX_TICKS);
 	Path.m_aPos[0] = Core.m_Pos;
 	Path.m_aWaiting[0] = false;
+	Path.m_FreezeTick = -1;
+	bool FlewOut = false;
 	for(int Tick = 1; Tick < Path.m_Ticks; Tick++)
 	{
 		Core.m_Input = Current;
@@ -46,14 +48,20 @@ void CUnfreeze::PredictOwn(const SEnv &Env, const CNetObj_PlayerInput &Input, in
 		if(OnFreeze && !Frozen)
 		{
 			Frozen = true;
+			Path.m_FreezeTick = Tick;
 			Current.m_Direction = 0;
 			Current.m_Jump = 0;
 			Current.m_Hook = 0;
 		}
 		Path.m_aPos[Tick] = Core.m_Pos;
+		const int Index = Env.m_pCollision->GetPureMapIndex(Core.m_Pos);
+		// flying into an unfreeze, no shot needed for that
+		FlewOut |= Frozen && (Env.m_pCollision->GetTileIndex(Index) == TILE_UNFREEZE || Env.m_pCollision->GetFrontTileIndex(Index) == TILE_UNFREEZE);
 		// unfrozen inside a freeze tile would freeze again at once
 		Path.m_aWaiting[Tick] = Frozen && !OnFreeze;
 	}
+	if(FlewOut)
+		Path.m_FreezeTick = -1;
 }
 
 // same steps as CLaser in the prediction
@@ -128,8 +136,14 @@ bool CUnfreeze::Aim(const SEnv &Env, const CNetObj_PlayerInput &Input, vec2 &Tar
 	PredictOwn(Env, Input, std::max(1, Delay * MAX_BOUNCES + 1), Path);
 
 	bool OwnNeeds = false;
-	for(int Bounce = 1; Bounce * Delay < Path.m_Ticks; Bounce++)
-		OwnNeeds |= Path.m_aWaiting[Bounce * Delay];
+	if(Env.m_ForSelf && Path.m_FreezeTick >= 0 && Path.m_FreezeTick <= Env.m_Ahead)
+	{
+		for(int Bounce = 1; Bounce * Delay < Path.m_Ticks; Bounce++)
+			OwnNeeds |= Path.m_aWaiting[Bounce * Delay];
+	}
+	// the beam must not count as a save of the own tee then, it still blocks
+	if(!OwnNeeds)
+		Path.m_aWaiting.fill(false);
 	bool OthersNeed = false;
 	for(int i = 0; i < Env.m_NumTees; i++)
 		OthersNeed |= Env.m_pTees[i].m_Frozen;
@@ -152,7 +166,7 @@ bool CUnfreeze::Aim(const SEnv &Env, const CNetObj_PlayerInput &Input, vec2 &Tar
 		int Bounce = 0;
 		const float Miss = Try(Env, Path, Dir, Delay, Bounce);
 		// leave room for the prediction being a bit off
-		if(Miss < 0.0f || Miss > CCharacterCore::PhysicalSize() * 0.75f)
+		if(Miss < 0.0f || Miss > CCharacterCore::PhysicalSize() * 0.85f)
 			continue;
 		if(Bounce < BestBounce || (Bounce == BestBounce && Miss < BestMiss))
 		{
